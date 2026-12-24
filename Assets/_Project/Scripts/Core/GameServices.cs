@@ -15,6 +15,7 @@ namespace ShiftRun.Core
         public ISaveService Save { get; private set; }
         public SettingsService Settings { get; private set; }
         public AudioService Audio { get; private set; }
+        public QualityService Quality { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Bootstrap()
@@ -38,6 +39,8 @@ namespace ShiftRun.Core
             Instance = this;
             Save = new PlayerPrefsSaveService();
             Settings = new SettingsService(Save);
+            Quality = new QualityService();
+            Quality.ApplyAuto();
             Audio = gameObject.AddComponent<AudioService>();
             Audio.Initialize(Settings);
         }

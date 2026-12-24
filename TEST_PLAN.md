@@ -111,9 +111,9 @@
 - известные дефекты;
 - видео/скриншоты при наличии.
 
-## 8. Фактические прогоны MVP (2026-12-23)
+## 8. Фактические прогоны MVP (2026-12-23; обновлено 2026-12-24)
 
-Окружение: Windows, PowerShell, без Git-репозитория (commit hash отсутствует). Unity Editor `6000.7.1f1 (d6f3d73be958)`, URP `17.7.0`, Android SDK build-tools `36.0.0` из `PlaybackEngines/AndroidPlayer`. Физическое Android-устройство отсутствует.
+Окружение: Windows, PowerShell, Git-репозиторий (ветка `main`). Unity Editor `6000.7.1f1 (d6f3d73be958)`, URP `17.7.0`, Android SDK build-tools `36.0.0` из `PlaybackEngines/AndroidPlayer`. Физическое Android-устройство отсутствует.
 
 ### 8.1. Сводка
 
@@ -121,8 +121,8 @@
 |---|---|---|
 | Импорт/компиляция | `Unity.exe -batchmode -projectPath <repo> -quit -logFile <log>` | PASS (без ошибок компиляции) |
 | Пересборка контента | `-executeMethod ShiftRun.EditorTools.ProjectBuilder.BuildAll` | PASS; созданы 3 сцены, `Runner.prefab`, `Segment_S01..S07`, материалы и конфиги |
-| EditMode tests | `-runTests -testPlatform EditMode -testResults editmode_results4.xml` | PASS — 27/27, 0 failed, 0 skipped |
-| PlayMode tests | `-runTests -testPlatform PlayMode -testResults playmode_results3.xml` | PASS — 25/25, 0 failed, 0 skipped (длительность тестов ~23.5 c) |
+| EditMode tests | `-runTests -testPlatform EditMode -testResults editmode_results7.xml` (2026-12-24) | PASS — 36/36, 0 failed, 0 skipped (2026-12-23: 27/27) |
+| PlayMode tests | `-runTests -testPlatform PlayMode -testResults playmode_results4.xml` (2026-12-24) | PASS — 25/25, 0 failed, 0 skipped (длительность тестов ~23.5 c) |
 | Android APK build | `-batchmode -quit -buildTarget Android -executeMethod ShiftRun.EditorTools.BuilderBuild.BuildAndroidApk` | PASS; `Builds/ShiftRun-Prototype.apk` — 28 355 166 байт, SHA-256 `CD9AB6DC7B35F030CFC88839B288A1F05365BDCEF4FCAF5AA4790F78C9A6B203` |
 | APK metadata / подпись | `aapt2 dump badging`, `apksigner verify --verbose --print-certs` | `package='com.shiftrun.prototype'`, versionName `0.1.0` (code 1), minSdk `26`, targetSdk `36`, `native-code='arm64-v8a'`, portrait feature, подпись `Android Debug` (APK Signature Scheme v2 — verified) |
 | Установка/запуск на устройстве | — | NOT RUN (нет устройства) |
@@ -147,13 +147,13 @@
 | Дополнительно: rail-grind, Balance + touch fallback, падение с балки | `ParkourAndBalancePlayModeTests` (3 теста) | PASS |
 | Смоук реальных сцен | `SceneFlowPlayModeTests.BootstrapScene_LoadsMainMenu_AndStartButtonLaunchesGameplay`, `GameplayScene_BootsWithAuthoredTrackHudAndPauseOverlay` | PASS |
 
-EditMode-покрытие: валидация конфигов (`RunnerConfig`, `InputConfig`, `DimensionConfig`, `EchoTrailConfig`, `ScoreConfig`), `ScoreLedger` (множитель, комбо, рекорд), `SettingsService` (сохранение/загрузка/сброс), `SwipeGestureDetector` (порог, длительность, одно действие на жест) — 27/27 PASS.
+EditMode-покрытие: валидация конфигов (`RunnerConfig`, `InputConfig`, `DimensionConfig`, `EchoTrailConfig`, `ScoreConfig`), `ScoreLedger` (множитель, комбо, рекорд), `SettingsService` (сохранение/загрузка/сброс), `SwipeGestureDetector` (порог, длительность, одно действие на жест), `QualityService.ResolveAutoTier` (десктоп/редактор → High; Android по ядрам/ОЗУ → Low/Medium/High) — 36/36 PASS.
 
 ### 8.3. Что НЕ проверено
 
 - **§4.1–4.6 (ручные сценарии на Android):** NOT RUN — устройства нет. В частности, не проверены: реальный portrait/safe area на cutout-экране, тактильность свайпов на устройстве, чтение/запись `PlayerPrefs` после перезапуска приложения, реальный гироскоп и его поведение после сворачивания/возврата, отображение UI/шрифтов на реальном экране, установка и запуск APK.
 - **§5 (генерация):** NOT RUN — процедурная генерация в MVP не реализована; используется авторская последовательность из 7 сегментов, валидируемая `SegmentDefinition.Validate`/`TrackSequence.Validate`. Полное сквозное прохождение трассы до `FinishLine` одним забегом не выполнялось (проверены только загрузка сцены, наличие 7 сегментов, длина 1000 м и отдельные механики).
-- **§6 (производительность):** замеры FPS, памяти, GC и нагрева на устройстве — NOT RUN. Профили качества Low/Medium/High и object pooling не реализованы; временные коллайдеры Echo Trail гарантированно отключаются (подтверждено PlayMode-тестами).
+- **§6 (производительность):** замеры FPS, памяти, GC и нагрева на устройстве — NOT RUN. Профили качества Low/Medium/High реализованы (`QualityService`, проверено EditMode-тестами и применением при старте в PlayMode), object pooling не реализован; временные коллайдеры Echo Trail гарантированно отключаются (подтверждено PlayMode-тестами).
 - Визуальная оценка камеры, Echo Trail VFX, читаемости препятствий и safe area в Game view — NOT RUN (требуется интерактивный редактор/устройство).
 
-Статусы задач и следующий шаг — в `BACKLOG.md`; принятые решения — в `DECISIONS.md` (D-013…D-027).
+Статусы задач и следующий шаг — в `BACKLOG.md`; принятые решения — в `DECISIONS.md` (D-013…D-028).

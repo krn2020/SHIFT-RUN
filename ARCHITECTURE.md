@@ -240,7 +240,7 @@ Assets/_Project/
   Prefabs/        Runner.prefab, TrackSegments/Segment_S01..S07.prefab
   Scenes/         Bootstrap.unity, MainMenu.unity, NeonDistrict_Prototype.unity
   Scripts/
-    Core/         GameFlow, GameServices, GameEvents, GameBootstrap, AudioService, SettingsService, ISaveService, SaveKeys ...
+    Core/         GameFlow, GameServices, GameEvents, GameBootstrap, AudioService, SettingsService, QualityService, ISaveService, SaveKeys ...
     Input/        InputManager, SwipeGestureDetector, InputConfig, RunnerCommand
     Player/       RunnerController, RunnerConfig
     CameraSystem/ FollowCamera
@@ -255,11 +255,11 @@ Assets/_Project/
                   BalanceHoldButton, UIRefs
     Save/         GameSettings, SettingsService, PlayerPrefsSaveService, ISaveService
   Tests/
-    EditMode/     4 файла, 27 тестов
+    EditMode/     5 файлов, 36 тестов
     PlayMode/     PlayModeHarness + 6 файлов, 25 тестов
 ```
 
-Всего: 54 runtime-скрипта, 10 editor-скриптов, 11 файлов тестов. Пространства имён: `ShiftRun.Core`, `ShiftRun.Input`, `ShiftRun.Player`, `ShiftRun.CameraSystem`, `ShiftRun.Dimensions`, `ShiftRun.Track`, `ShiftRun.Obstacles`, `ShiftRun.Collectibles`, `ShiftRun.Scoring`, `ShiftRun.UI`, `ShiftRun.Save`, `ShiftRun.EditorTools`, `ShiftRun.Tests.*`.
+Всего: 55 runtime-скриптов, 10 editor-скриптов, 12 файлов тестов. Пространства имён: `ShiftRun.Core`, `ShiftRun.Input`, `ShiftRun.Player`, `ShiftRun.CameraSystem`, `ShiftRun.Dimensions`, `ShiftRun.Track`, `ShiftRun.Obstacles`, `ShiftRun.Collectibles`, `ShiftRun.Scoring`, `ShiftRun.UI`, `ShiftRun.Save`, `ShiftRun.EditorTools`, `ShiftRun.Tests.*`.
 
 ### 9.2. Отличия от исходных имён / плана
 
@@ -268,7 +268,7 @@ Assets/_Project/
 - `IDimensionObject` заменён компонентным `DimensionObject` (активен в Reality/Echo/Both, кэширует `Renderer`, `Collider`, `Light` и подписан на `DimensionController`).
 - Сервисы (`Save`, `Settings`, `Audio`, `Haptics`) собраны в `GameServices` (`DontDestroyOnLoad`), создаваемом `RuntimeInitializeOnLoadMethod`; `GameFlow` перезагружает сцены при Restart/ReturnToMenu.
 - Object pooling из §14.4 ТЗ пока не реализован: сегменты — авторские prefab'ы, создаваемые один раз при загрузке сцены; `Collectible` деактивируется и защищён от повторного сбора, но не возвращается в пул.
-- Профили качества Low/Medium/High не добавлены; в `GameServices` заданы `targetFrameRate = 60` и `NeverSleep`.
+- Профили качества: `QualityService` в `GameServices` при старте выбирает Low/Medium/High (десктоп/редактор — High; Android — по ядрам/ОЗУ) и меняет только рантайм-копию URP-ассета (`renderScale`, MSAA, тени/shadowmap) и `QualitySettings`; исходные ассеты на диск не сохраняются. `targetFrameRate = 60` и `NeverSleep` заданы в `GameServices`.
 - Ввод: `InputManager` — единая точка команд и состояния гироскопа/баланса; `SwipeGestureDetector` масштабирует порог по DPI; клавиатурный dev-fallback обрабатывается в `PauseMenuController` (только для отладки в редакторе).
 - Рендеринг: URP + один глобальный `Volume` (`NeonDistrictPostFx.asset`), один направленный свет; `FollowCamera` без Cinemachine.
 
@@ -278,4 +278,4 @@ Assets/_Project/
 
 ### 9.4. Верификация
 
-Autotests и сборка: см. `TEST_PLAN.md` §8. Ручная проверка на Android-устройстве не выполнялась (устройство отсутствует), поэтому Android-приёмка и визуальная полировка остаются открытыми (`BACKLOG.md`).
+Autotests и сборка: см. `TEST_PLAN.md` §8 (2026-12-24: EditMode 36/36 PASS, PlayMode 25/25 PASS). Ручная проверка на Android-устройстве не выполнялась (устройство отсутствует), поэтому Android-приёмка и визуальная полировка остаются открытыми (`BACKLOG.md`).

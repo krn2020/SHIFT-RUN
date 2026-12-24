@@ -32,9 +32,9 @@
 - Unity `6000.7.1f1 (d6f3d73be958)`, URP `17.7.0`, Input System `6.7.0`, uGUI + TextMeshPro, Test Framework `1.9.0`; Android-модули (SDK/NDK/OpenJDK/IL2CPP) установлены в редактор.
 - Три сцены: `Bootstrap` → `MainMenu` → `NeonDistrict_Prototype` (`Assets/_Project/Scenes`), зарегистрированы в Build Settings.
 - Авторский Prototype Run на 7 сегментов (~1000 м): Rooftop, First Shift, ParkourRail, BalanceBeam, EchoBridge, Hunter, TheBreach.
-- Реализованы: бег по 3 полосам, прыжок, подкат, столкновения/падение, SHIFT Явь↔Эхо с проверкой безопасности и cooldown, Perfect Shift, Echo Trail, rail-grind, Balance с гироскопом и touch fallback, Echo Shards, счёт/комбо/рекорды, сохранение настроек, MainMenu/HUD/Pause/Results/Settings, процедурные звук и музыка.
-- 54 runtime-скрипта, 10 editor-скриптов (контент-билдер и сборка APK), 11 файлов тестов.
-- Проверки: EditMode `27/27 PASS`, PlayMode `25/25 PASS`, `ProjectBuilder.BuildAll` PASS, Android APK PASS — `Builds/ShiftRun-Prototype.apk` (28 355 166 байт, ARM64, IL2CPP, portrait, `com.shiftrun.prototype`, debug-подпись). Подробности — в `TEST_PLAN.md` §8.
+- Реализованы: бег по 3 полосам, прыжок, подкат, столкновения/падение, SHIFT Явь↔Эхо с проверкой безопасности и cooldown, Perfect Shift, Echo Trail, rail-grind, Balance с гироскопом и touch fallback, Echo Shards, счёт/комбо/рекорды, сохранение настроек, MainMenu/HUD/Pause/Results/Settings, процедурные звук и музыка, профили качества Low/Medium/High (`QualityService`).
+- 55 runtime-скриптов, 10 editor-скриптов (контент-билдер и сборка APK), 12 файлов тестов.
+- Проверки (2026-12-24): EditMode `36/36 PASS`, PlayMode `25/25 PASS`, `ProjectBuilder.BuildAll` PASS, Android APK PASS — `Builds/ShiftRun-Prototype.apk` (28 355 166 байт, ARM64, IL2CPP, portrait, `com.shiftrun.prototype`, debug-подпись). Подробности — в `TEST_PLAN.md` §8.
 
 **Не проверено:** запуск и ручные сценарии на реальном Android-устройстве (устройства нет), реальный гироскоп, замеры FPS/памяти/GC, визуальная оценка в Game view. Поэтому Android-задачи (`SR-070`, `SR-071`) не отмечены как `DONE` — см. `BACKLOG.md`.
 
@@ -66,7 +66,7 @@
 ## Известные ограничения MVP
 
 - Только один авторский Prototype Run; процедурной генерации, Endless Run и дополнительных режимов нет.
-- Нет object pooling для collectibles/повторяемых объектов и профилей качества Low/Medium/High; замеры производительности на устройстве не проводились.
+- Нет object pooling для collectibles/повторяемых объектов; профили качества Low/Medium/High реализованы (`QualityService`), но замеры производительности на устройстве не проводились.
 - Echo Trail: emission/blink/SFX без частиц и VFX-ленты.
 - Арт — placeholder-примитивы и собственные материалы; TMP-шрифт динамический (`LiberationSans SDF`), кириллица подгружается из системных шрифтов.
 - APK подписан debug-ключом; Unity добавляет стандартное разрешение `android.permission.INTERNET` (сетевых SDK/кода нет) — убрать/пересмотреть перед релизом.

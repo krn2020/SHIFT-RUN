@@ -56,6 +56,9 @@ namespace ShiftRun.Tests.PlayMode
             Assert.IsNotNull(GameServices.Instance, "Persistent services must exist after scene load.");
             Assert.IsNotNull(GameServices.Instance.Settings);
             Assert.IsNotNull(GameServices.Instance.Audio);
+            Assert.IsNotNull(GameServices.Instance.Quality, "Quality service must be created with persistent services.");
+            Assert.IsTrue(GameServices.Instance.Quality.HasApplied, "Auto quality profile must be applied at startup.");
+            Assert.AreEqual(QualityTier.High, GameServices.Instance.Quality.AppliedTier, "Desktop/editor Auto profile should resolve to High.");
             Assert.IsNotNull(Object.FindFirstObjectByType<Canvas>(), "MainMenu must have a UI Canvas.");
             Assert.IsNotNull(Object.FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>(), "MainMenu must have an EventSystem.");
 
