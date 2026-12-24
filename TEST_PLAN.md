@@ -1,0 +1,159 @@
+# SHIFT RUN — Test Plan MVP
+
+## 1. Общие правила
+
+- Unit/EditMode tests использовать для чистой логики: lane bounds, score, config validation, dimension state rules.
+- PlayMode tests использовать для взаимодействия компонентов, коллизий, смены измерения и lifecycle временных платформ.
+- Ручной тест на Android обязателен перед отметкой Android задачи как DONE.
+- При отсутствии Unity Editor/устройства у агента статус — PARTIAL, а не DONE.
+
+## 2. EditMode tests
+
+1. Lane index не выходит за диапазон 0..2.
+2. Команда движения за край игнорируется или ограничивается корректно.
+3. Score за событие начисляется ровно один раз.
+4. Best score обновляется только при новом максимуме.
+5. Конфигурация сегмента содержит валидную длину и типы входа/выхода.
+6. Переключение измерения отклоняется, если сегмент запрещает SHIFT.
+7. Cooldown/charges не уходят в отрицательное значение.
+
+## 3. PlayMode tests
+
+1. Runner автоматически перемещается вперёд во время Running.
+2. Runner не двигается во время Paused.
+3. Lane change достигает заданной полосы без выхода за ширину трассы.
+4. Jump возвращает персонажа в состояние Running после приземления.
+5. Slide завершается и восстанавливает коллайдер/состояние.
+6. Столкновение вызывает GameOver один раз.
+7. Restart очищает состояние забега и возвращает игрока на старт.
+8. Переключение Reality/Echo меняет активность dimension-specific collider.
+9. Небезопасный Shift не активирует невозможное/заблокированное состояние.
+10. Echo Trail включает платформы, затем отключает их по таймеру.
+11. Echo Trail cleanup работает после Restart и Pause.
+12. Collectible нельзя собрать повторно после возврата объекта в pool.
+
+## 4. Ручные сценарии
+
+### 4.1. Первый запуск
+
+- Установить APK.
+- Запустить игру.
+- Проверить portrait orientation, safe area и главный экран.
+- Начать забег.
+
+### 4.2. Основное управление
+
+- Выполнить свайп влево и вправо несколько раз.
+- Проверить ограничения на крайних полосах.
+- Выполнить прыжок и подкат.
+- Проверить, что быстрые последовательные вводы не вызывают зависание анимации.
+
+### 4.3. SHIFT
+
+- Переключиться из Яви в Эхо и обратно.
+- Убедиться, что изменились геометрия/коллизии, а не только оттенок.
+- Попробовать переключение в запрещённой зоне.
+- Убедиться, что персонаж не появляется внутри препятствия.
+
+### 4.4. Echo Trail
+
+- Достичь anchor.
+- Активировать маршрут.
+- Пройти по временной платформе.
+- Дождаться выключения платформ.
+- Повторить с паузой и restart.
+
+### 4.5. Гироскоп
+
+- Пройти Balance сегмент с включённым гироскопом.
+- Проверить левый/правый наклон.
+- Изменить чувствительность.
+- Отключить gyro и пройти альтернативным сенсорным способом.
+- Свернуть и восстановить приложение.
+
+### 4.6. Завершение забега
+
+- Столкнуться с препятствием.
+- Проверить Game Over и итоговые значения.
+- Запустить Retry.
+- Перезапустить приложение и проверить сохранение best score/settings.
+
+## 5. Тесты трассы / невозможные комбинации
+
+До включения случайной генерации:
+- прогнать не менее 100 различных последовательностей сегментов или 1000 seeds (если генератор готов);
+- проверить наличие минимум одного достижимого маршрута;
+- проверить, что переключение слоя не ведёт в обязательную коллизию;
+- проверить отсутствие обязательных действий без достаточного времени реакции;
+- проверять варианты без gyro.
+
+## 6. Производительность
+
+Измерить на реальном Android-устройстве:
+- средний FPS и просадки на Echo Trail;
+- время загрузки первой сцены;
+- память после 5 последовательных забегов;
+- рост количества GameObjects/коллайдеров;
+- GC allocations в обычном забеге;
+- нагрев и расход батареи на короткой сессии.
+
+Целевые ориентиры — 60 FPS на выбранном среднем устройстве и возможность 30 FPS profile для более слабых моделей. Не заявлять достижение до реального измерения.
+
+## 7. Отчёт тестирования
+
+Каждый отчёт должен содержать:
+- дату;
+- commit/hash (если есть);
+- Unity editor version;
+- устройство и Android version;
+- build configuration;
+- тестовые сценарии и PASS/FAIL/NOT RUN;
+- известные дефекты;
+- видео/скриншоты при наличии.
+
+## 8. Фактические прогоны MVP (2026-12-23)
+
+Окружение: Windows, PowerShell, без Git-репозитория (commit hash отсутствует). Unity Editor `6000.7.1f1 (d6f3d73be958)`, URP `17.7.0`, Android SDK build-tools `36.0.0` из `PlaybackEngines/AndroidPlayer`. Физическое Android-устройство отсутствует.
+
+### 8.1. Сводка
+
+| Проверка | Команда / артефакт | Результат |
+|---|---|---|
+| Импорт/компиляция | `Unity.exe -batchmode -projectPath <repo> -quit -logFile <log>` | PASS (без ошибок компиляции) |
+| Пересборка контента | `-executeMethod ShiftRun.EditorTools.ProjectBuilder.BuildAll` | PASS; созданы 3 сцены, `Runner.prefab`, `Segment_S01..S07`, материалы и конфиги |
+| EditMode tests | `-runTests -testPlatform EditMode -testResults editmode_results4.xml` | PASS — 27/27, 0 failed, 0 skipped |
+| PlayMode tests | `-runTests -testPlatform PlayMode -testResults playmode_results3.xml` | PASS — 25/25, 0 failed, 0 skipped (длительность тестов ~23.5 c) |
+| Android APK build | `-batchmode -quit -buildTarget Android -executeMethod ShiftRun.EditorTools.BuilderBuild.BuildAndroidApk` | PASS; `Builds/ShiftRun-Prototype.apk` — 28 355 166 байт, SHA-256 `CD9AB6DC7B35F030CFC88839B288A1F05365BDCEF4FCAF5AA4790F78C9A6B203` |
+| APK metadata / подпись | `aapt2 dump badging`, `apksigner verify --verbose --print-certs` | `package='com.shiftrun.prototype'`, versionName `0.1.0` (code 1), minSdk `26`, targetSdk `36`, `native-code='arm64-v8a'`, portrait feature, подпись `Android Debug` (APK Signature Scheme v2 — verified) |
+| Установка/запуск на устройстве | — | NOT RUN (нет устройства) |
+
+Примечание по APK: Unity по умолчанию добавил разрешения `android.permission.INTERNET` (стандартное поведение плеера) и `android.permission.VIBRATE` (используется `Haptics`). Рекламных, аналитических и сетевых SDK/кода в проекте нет; вопрос удаления `INTERNET` перед релизом открыт. APK подписан debug-ключом, для публикации потребуется собственная подпись вне репозитория.
+
+### 8.2. Соответствие PlayMode-тестам (§3)
+
+| Пункт §3 | Тест(ы) | Результат |
+|---|---|---|
+| 1–2. Движение в Running / остановка в Paused | `RunnerPlayModeTests.Running_MovesRunnerForwardAutomatically`, `Paused_StopsRunnerAndResumeContinues` | PASS |
+| 3. Смена полосы и клэмп | `RunnerPlayModeTests.LaneChange_ReachesTargetLaneAndClampsAtTrackEdges` | PASS |
+| 4. Прыжок и приземление | `RunnerPlayModeTests.Jump_ReturnsToRunningAfterLanding` | PASS |
+| 5. Подкат и восстановление капсулы | `RunnerPlayModeTests.Slide_ShrinksCapsuleAndRestoresAfterDuration` | PASS |
+| 6. Столкновение → GameOver один раз | `RunnerPlayModeTests.Collision_WithLethalObstacle_EndsRunExactlyOnce`, `Collision_WithNonLethalObstacle_DoesNotEndRun`, `FallBelowDeathHeight_EndsRunAsFell` | PASS |
+| 7. Restart очищает состояние | `SceneFlowPlayModeTests.GameplayScene_RunnerKilled_ShowsResults_AndRestartReloadsFreshRun` | PASS |
+| 8. Reality/Echo меняет коллайдеры | `DimensionPlayModeTests.Shift_TogglesDimensionCollidersAndEnforcesCooldown` | PASS |
+| 9. Небезопасный/запрещённый SHIFT отклоняется | `DimensionPlayModeTests.Shift_UnsafeTargetOverlappingRunner_IsRejectedWithoutSideEffects`, `Shift_RespectsSegmentAllowShiftAndAllowedDimensions`, `PerfectShiftGate_GrantsPerfectOutcomeShorterCooldownAndBonusEvent` | PASS |
+| 10–11. Echo Trail: включение, таймер, пауза, смерть, рестарт | `EchoTrailPlayModeTests` (4 теста), `SceneFlowPlayModeTests` (проверка неактивных anchor после Restart) | PASS |
+| 12. Collectible нельзя собрать повторно | `CollectibleAndScorePlayModeTests.Collectible_GrantsOnce_AndCannotBeCollectedAgainAfterReactivation` | PASS |
+| Дополнительно: сохранение рекордов | `CollectibleAndScorePlayModeTests.RunEnd_PersistsBestScoreAndDistance_WhenNewRecord`, `RunEnd_DoesNotOverwriteHigherStoredBest` | PASS |
+| Дополнительно: rail-grind, Balance + touch fallback, падение с балки | `ParkourAndBalancePlayModeTests` (3 теста) | PASS |
+| Смоук реальных сцен | `SceneFlowPlayModeTests.BootstrapScene_LoadsMainMenu_AndStartButtonLaunchesGameplay`, `GameplayScene_BootsWithAuthoredTrackHudAndPauseOverlay` | PASS |
+
+EditMode-покрытие: валидация конфигов (`RunnerConfig`, `InputConfig`, `DimensionConfig`, `EchoTrailConfig`, `ScoreConfig`), `ScoreLedger` (множитель, комбо, рекорд), `SettingsService` (сохранение/загрузка/сброс), `SwipeGestureDetector` (порог, длительность, одно действие на жест) — 27/27 PASS.
+
+### 8.3. Что НЕ проверено
+
+- **§4.1–4.6 (ручные сценарии на Android):** NOT RUN — устройства нет. В частности, не проверены: реальный portrait/safe area на cutout-экране, тактильность свайпов на устройстве, чтение/запись `PlayerPrefs` после перезапуска приложения, реальный гироскоп и его поведение после сворачивания/возврата, отображение UI/шрифтов на реальном экране, установка и запуск APK.
+- **§5 (генерация):** NOT RUN — процедурная генерация в MVP не реализована; используется авторская последовательность из 7 сегментов, валидируемая `SegmentDefinition.Validate`/`TrackSequence.Validate`. Полное сквозное прохождение трассы до `FinishLine` одним забегом не выполнялось (проверены только загрузка сцены, наличие 7 сегментов, длина 1000 м и отдельные механики).
+- **§6 (производительность):** замеры FPS, памяти, GC и нагрева на устройстве — NOT RUN. Профили качества Low/Medium/High и object pooling не реализованы; временные коллайдеры Echo Trail гарантированно отключаются (подтверждено PlayMode-тестами).
+- Визуальная оценка камеры, Echo Trail VFX, читаемости препятствий и safe area в Game view — NOT RUN (требуется интерактивный редактор/устройство).
+
+Статусы задач и следующий шаг — в `BACKLOG.md`; принятые решения — в `DECISIONS.md` (D-013…D-027).

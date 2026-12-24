@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 879528d2f2fed6d4a88ebe60874107a9, type: 3}
+  m_Name: PrototypeRunSequence
+  m_EditorClassIdentifier: ShiftRun.Runtime::ShiftRun.Track.TrackSequence
+  segments:
+  - {fileID: 2015610011372947899, guid: b0b0639626d43744cb93f6baa3b512c8, type: 3}
+  - {fileID: 5815513149775814336, guid: 1d4c32a6f09aee44896ac5b97722ce34, type: 3}
+  - {fileID: 6893399750660054534, guid: ea7ace00f0866bd4b875fbb5b70fda86, type: 3}
+  - {fileID: 1051248221420017290, guid: 7e575eca455249b4dbc27ed042377153, type: 3}
+  - {fileID: 7317368695674631732, guid: 861909da81def5d4a93d39495831a344, type: 3}
+  - {fileID: 634048543297901187, guid: 928b4de758840154cb2bcc02388736f6, type: 3}
+  - {fileID: 8597593640713943832, guid: 50185e99384012c42bbaabde95cbb95f, type: 3}

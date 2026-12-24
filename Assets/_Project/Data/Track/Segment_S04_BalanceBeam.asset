@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2763e1dc8ee30c439091b86e34b05b6, type: 3}
+  m_Name: Segment_S04_BalanceBeam
+  m_EditorClassIdentifier: ShiftRun.Runtime::ShiftRun.Track.SegmentDefinition
+  segmentId: S04_BalanceBeam
+  displayName: Balance Beam
+  hint: "\u0411\u0410\u041B\u0410\u041D\u0421: \u041D\u0410\u041A\u041B\u041E\u041D\u042F\u0419 \u0423\u0421\u0422\u0420\u041E\u0419\u0421\u0422\u0412\u041E \u0418\u041B\u0418 \u0414\u0415\u0420\u0416\u0418 \u041A\u041D\u041E\u041F\u041A\u0418 < >"
+  length: 90
+  entryType: 0
+  exitType: 0
+  allowedDimensions: 3
+  allowShift: 0
+  tags: 64
+  hasParkourModule: 0
+  hasEchoTrail: 0
+  difficulty: 3

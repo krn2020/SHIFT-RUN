@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cef6f5448930bc440a621746aa0dd510, type: 3}
+  m_Name: DimensionConfig
+  m_EditorClassIdentifier: ShiftRun.Runtime::ShiftRun.Dimensions.DimensionConfig
+  initialDimension: 0
+  shiftCooldown: 1
+  perfectShiftCooldownFactor: 0.5
+  transitionDuration: 0.35
+  realityTheme:
+    ambient: {r: 0.16, g: 0.22, b: 0.3, a: 1}
+    fog: {r: 0.05, g: 0.09, b: 0.14, a: 1}
+    background: {r: 0.03, g: 0.05, b: 0.09, a: 1}
+    keyLight: {r: 0.72, g: 0.86, b: 1, a: 1}
+    keyLightIntensity: 1.25
+  echoTheme:
+    ambient: {r: 0.22, g: 0.14, b: 0.36, a: 1}
+    fog: {r: 0.1, g: 0.04, b: 0.2, a: 1}
+    background: {r: 0.05, g: 0.02, b: 0.11, a: 1}
+    keyLight: {r: 0.72, g: 0.55, b: 1, a: 1}
+    keyLightIntensity: 1.1
