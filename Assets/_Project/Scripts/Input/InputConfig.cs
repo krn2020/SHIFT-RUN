@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace ShiftRun.Input
 {
-    /// <summary>Gesture and gyroscope tuning for <see cref="InputManager"/>.</summary>
+    /// <summary>Gesture and tilt-balance tuning for <see cref="InputManager"/>.</summary>
     [CreateAssetMenu(menuName = "Shift Run/Config/Input Config", fileName = "InputConfig")]
     public sealed class InputConfig : ScriptableObject
     {
@@ -11,16 +11,16 @@ namespace ShiftRun.Input
         [SerializeField] private float referenceDpi = 160f;
         [SerializeField] private float swipeMaxDuration = 0.7f;
 
-        [Header("Gyroscope balance")]
-        [SerializeField, Range(0f, 1f)] private float gyroDeadZone = 0.15f;
-        [SerializeField, Range(0.5f, 6f)] private float gyroFullScale = 2f;
+        [Header("Gyroscope balance (tilt degrees)")]
+        [SerializeField, Range(0f, 30f)] private float gyroDeadZoneDegrees = 4f;
+        [SerializeField, Range(5f, 90f)] private float gyroFullScaleDegrees = 30f;
         [SerializeField, Range(0.1f, 3f)] private float gyroSensitivityScale = 1f;
 
         public float SwipeMinDistancePixels => swipeMinDistancePixels;
         public float ReferenceDpi => referenceDpi;
         public float SwipeMaxDuration => swipeMaxDuration;
-        public float GyroDeadZone => gyroDeadZone;
-        public float GyroFullScale => gyroFullScale;
+        public float GyroDeadZoneDegrees => gyroDeadZoneDegrees;
+        public float GyroFullScaleDegrees => gyroFullScaleDegrees;
         public float GyroSensitivityScale => gyroSensitivityScale;
 
         public bool Validate(out string error)
@@ -43,9 +43,15 @@ namespace ShiftRun.Input
                 return false;
             }
 
-            if (gyroFullScale <= gyroDeadZone)
+            if (gyroDeadZoneDegrees < 0f)
             {
-                error = "gyroFullScale must be greater than gyroDeadZone";
+                error = "gyroDeadZoneDegrees must be >= 0";
+                return false;
+            }
+
+            if (gyroFullScaleDegrees <= gyroDeadZoneDegrees)
+            {
+                error = "gyroFullScaleDegrees must be greater than gyroDeadZoneDegrees";
                 return false;
             }
 

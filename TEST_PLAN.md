@@ -111,23 +111,23 @@
 - известные дефекты;
 - видео/скриншоты при наличии.
 
-## 8. Фактические прогоны MVP (2026-12-23; обновлено 2026-12-24)
+## 8. Фактические прогоны MVP (2026-12-23; Sprint Review 01 — 2026-12-25)
 
-Окружение: Windows, PowerShell, Git-репозиторий (ветка `main`). Unity Editor `6000.7.1f1 (d6f3d73be958)`, URP `17.7.0`, Android SDK build-tools `36.0.0` из `PlaybackEngines/AndroidPlayer`. Физическое Android-устройство отсутствует.
+Окружение: Windows, PowerShell, Git-репозиторий (ветка `sprint-review-01`, ответвлена от `main` `d0671c0`). Unity Editor `6000.7.1f1 (d6f3d73be958)`, URP `17.7.0`, Android SDK build-tools `36.0.0` из `PlaybackEngines/AndroidPlayer`.
 
-### 8.1. Сводка
+### 8.1. Сводка (Sprint Review 01, 2026-12-25)
 
 | Проверка | Команда / артефакт | Результат |
 |---|---|---|
 | Импорт/компиляция | `Unity.exe -batchmode -projectPath <repo> -quit -logFile <log>` | PASS (без ошибок компиляции) |
-| Пересборка контента | `-executeMethod ShiftRun.EditorTools.ProjectBuilder.BuildAll` | PASS; созданы 3 сцены, `Runner.prefab`, `Segment_S01..S07`, материалы и конфиги |
-| EditMode tests | `-runTests -testPlatform EditMode -testResults editmode_results7.xml` (2026-12-24) | PASS — 36/36, 0 failed, 0 skipped (2026-12-23: 27/27) |
-| PlayMode tests | `-runTests -testPlatform PlayMode -testResults playmode_results4.xml` (2026-12-24) | PASS — 25/25, 0 failed, 0 skipped (длительность тестов ~23.5 c) |
-| Android APK build | `-batchmode -quit -buildTarget Android -executeMethod ShiftRun.EditorTools.BuilderBuild.BuildAndroidApk` | PASS; `Builds/ShiftRun-Prototype.apk` — 28 355 166 байт, SHA-256 `CD9AB6DC7B35F030CFC88839B288A1F05365BDCEF4FCAF5AA4790F78C9A6B203` |
-| APK metadata / подпись | `aapt2 dump badging`, `apksigner verify --verbose --print-certs` | `package='com.shiftrun.prototype'`, versionName `0.1.0` (code 1), minSdk `26`, targetSdk `36`, `native-code='arm64-v8a'`, portrait feature, подпись `Android Debug` (APK Signature Scheme v2 — verified) |
-| Установка/запуск на устройстве | — | NOT RUN (нет устройства) |
+| EditMode tests | `-batchmode -projectPath <repo> -runTests -testPlatform EditMode -testResults <xml> -logFile <log>` | PASS — 53/53, 0 failed, 0 skipped (2026-12-24: 36/36) |
+| PlayMode tests | `-batchmode -projectPath <repo> -runTests -testPlatform PlayMode -testResults <xml> -logFile <log>` | PASS — 37/37, 0 failed, 0 skipped (2026-12-24: 25/25) |
+| Android APK build | `-batchmode -quit -buildTarget Android -executeMethod ShiftRun.EditorTools.BuilderBuild.BuildAndroidApk` | PASS; `Builds/ShiftRun-Prototype.apk` — 28 358 666 байт (2026-12-25 23:33), SHA-256 `F2B8B2B285780F7C4AAD6804D6F99B8396361A45F220CA337DD16C26A268939A` |
+| APK metadata / подпись | `aapt2 dump badging`, `apksigner verify --verbose --print-certs` | `package='com.shiftrun.prototype'`, versionName `0.1.0` (code 1), minSdk `26`, targetSdk `36`, `native-code='arm64-v8a'`, portrait feature, подпись `Android Debug` (APK Signature Scheme v2) — проверено 2026-12-24 для предыдущей сборки, конфигурация сборки не менялась |
+| Smoke на Android-устройстве | Samsung `SM-S901N` (Android 16/API 36), предыдущая сборка APK, 2026-12-24 | ЧАСТИЧНО PASS — холодный старт, portrait/меню, настройки и их сохранение после перезапуска, Retry, сохранение рекорда; повторный запуск — смерть на `LowHurdle` ~27 м; новая сборка Sprint Review 01 на устройстве не проверялась (ADB-устройство в финале недоступно) |
+| Ручной полный забег / реальный гироскоп / сворачивание | `TEST_PLAN.md` §4.1–4.6 | NOT RUN (см. §8.4) |
 
-Примечание по APK: Unity по умолчанию добавил разрешения `android.permission.INTERNET` (стандартное поведение плеера) и `android.permission.VIBRATE` (используется `Haptics`). Рекламных, аналитических и сетевых SDK/кода в проекте нет; вопрос удаления `INTERNET` перед релизом открыт. APK подписан debug-ключом, для публикации потребуется собственная подпись вне репозитория.
+Примечание по APK: Unity по умолчанию добавил разрешения `android.permission.INTERNET` (стандартное поведение плеера) и `android.permission.VIBRATE` (используется `Haptics`). Рекламных, аналитических и сетевых SDK/кода в проекте нет; вопрос удаления `INTERNET` перед релизом открыт. APK подписан debug-ключом, для публикации потребуется собственная подпись вне репозитория. Предыдущие сборки: 2026-12-23 — 28 355 166 байт, SHA-256 `CD9AB6DC7B35F030CFC88839B288A1F05365BDCEF4FCAF5AA4790F78C9A6B203`.
 
 ### 8.2. Соответствие PlayMode-тестам (§3)
 
@@ -146,14 +146,25 @@
 | Дополнительно: сохранение рекордов | `CollectibleAndScorePlayModeTests.RunEnd_PersistsBestScoreAndDistance_WhenNewRecord`, `RunEnd_DoesNotOverwriteHigherStoredBest` | PASS |
 | Дополнительно: rail-grind, Balance + touch fallback, падение с балки | `ParkourAndBalancePlayModeTests` (3 теста) | PASS |
 | Смоук реальных сцен | `SceneFlowPlayModeTests.BootstrapScene_LoadsMainMenu_AndStartButtonLaunchesGameplay`, `GameplayScene_BootsWithAuthoredTrackHudAndPauseOverlay` | PASS |
+| Sprint Review 01: камера (portrait, плавность, паркур) | `FollowCameraPlayModeTests` (композиция и видимость бегуна/трассы/полос, прыжок/смена полосы без рывков и выхода из кадра, плавный подъём на высоту рельса) | PASS |
+| Sprint Review 01: гироскоп/наклон (AttitudeSensor, Accelerometer fallback, нейтраль, пауза, OnDisable, touch fallback) | `GyroBalancePlayModeTests`, `TiltBalanceMathTests`, `ConfigValidationTests` | PASS |
+| Sprint Review 01: полный маршрут S01–S07 | `FullRunPlayModeTests` (порядок/длины/теги сегментов, координаты ключевых объектов, SHIFT-ворота и барьеры S02/S07, финальный Echo Trail, финиш `FinishLine` → `Completed`, Retry) | PASS |
 
-EditMode-покрытие: валидация конфигов (`RunnerConfig`, `InputConfig`, `DimensionConfig`, `EchoTrailConfig`, `ScoreConfig`), `ScoreLedger` (множитель, комбо, рекорд), `SettingsService` (сохранение/загрузка/сброс), `SwipeGestureDetector` (порог, длительность, одно действие на жест), `QualityService.ResolveAutoTier` (десктоп/редактор → High; Android по ядрам/ОЗУ → Low/Medium/High) — 36/36 PASS.
+EditMode-покрытие (53/53 PASS): валидация конфигов (`RunnerConfig`, `InputConfig` вместе с `gyroDeadZoneDegrees`/`gyroFullScaleDegrees`/`gyroSensitivityScale`, `DimensionConfig`, `EchoTrailConfig`, `ScoreConfig`), `ScoreLedger` (множитель, комбо, рекорд), `SettingsService` (сохранение/загрузка/сброс), `SwipeGestureDetector` (порог, длительность, одно действие на жест), `QualityService.ResolveAutoTier` (десктоп/редактор → High; Android по ядрам/ОЗУ → Low/Medium/High), `TiltBalanceMath` (roll из AttitudeSensor/Accelerometer, dead zone/full scale/sensitivity/invert, нормализация, некорректные входы).
 
-### 8.3. Что НЕ проверено
+### 8.3. Sprint Review 01: что исправлено и как проверено (2026-12-25)
 
-- **§4.1–4.6 (ручные сценарии на Android):** NOT RUN — устройства нет. В частности, не проверены: реальный portrait/safe area на cutout-экране, тактильность свайпов на устройстве, чтение/запись `PlayerPrefs` после перезапуска приложения, реальный гироскоп и его поведение после сворачивания/возврата, отображение UI/шрифтов на реальном экране, установка и запуск APK.
-- **§5 (генерация):** NOT RUN — процедурная генерация в MVP не реализована; используется авторская последовательность из 7 сегментов, валидируемая `SegmentDefinition.Validate`/`TrackSequence.Validate`. Полное сквозное прохождение трассы до `FinishLine` одним забегом не выполнялось (проверены только загрузка сцены, наличие 7 сегментов, длина 1000 м и отдельные механики).
+- **Наклон для гироскопа/баланса.** `TiltBalanceMath` в `ShiftRun.Input`: относительный roll из `AttitudeSensor` (`Inverse(neutral) * current`, проекция правой оси, `-Atan2(right.y, right.x)`) и fallback по `Accelerometer` (`Atan2(g.x, -g.y)`); `NormalizeTilt` с dead zone/full scale/sensitivity/invert. Положительный `BalanceInput` = верх устройства вправо. `InputConfig`: `gyroDeadZoneDegrees = 4`, `gyroFullScaleDegrees = 30`, `gyroSensitivityScale = 1`, инверсия сохранена. `InputManager`: датчик включается только по `RequestGyro(true)` при разрешённой настройке, выключается на `RequestGyro(false)`/паузе/потере фокуса/`OnDisable`; нейтраль калибруется по первому свежему валидному отсчёту (`wasUpdatedThisFrame`) и перекалибруется при возобновлении; touch fallback имеет приоритет над датчиком. Проверено: `TiltBalanceMathTests`, `ConfigValidationTests`, `GyroBalancePlayModeTests` (нейтраль, наклон ±, смещённая нейтраль, accelerometer fallback, отсутствие датчика/touch, пауза/возобновление, OnDisable).
+- **Камера.** `FollowCamera`: горизонтальное/продольное сглаживание `smoothTime = 0.12`, отдельное вертикальное `verticalSmoothTime = 0.38`, `snapOnStart = true`; параметры записаны в `NeonDistrict_Prototype.unity` и `BuilderScenes`. Проверено: `FollowCameraPlayModeTests` (композиция portrait, видимость бегуна/трассы/полос, отсутствие рывков в прыжке/смене полосы, плавный подъём на высоту паркур-рельса). Визуальный проход в Game view — NOT RUN.
+- **Полный маршрут S01–S07.** `FullRunPlayModeTests` на реальной сцене `NeonDistrict_Prototype`: 7 сегментов общей длиной 1000 м (`S01_Rooftop` 150, `S02_FirstShift` 160, `S03_ParkourRail` 140, `S04_BalanceBeam` 90, `S05_EchoBridge` 150, `S06_Hunter` 140, `S07_TheBreach` 170), теги/границы, координаты гейтов, барьеров, рельса, балки, anchor'ов Echo Trail, kill-зон и `FinishLine` (z = 993); прохождение SHIFT-ворот и барьеров S02/S07 и активация финального Echo Trail; пересечение финиша завершает забег как `Completed` без смерти, Retry перезагружает чистый маршрут. Непрерывный ручной забег игроком — NOT RUN.
+- **Сборка.** `BuilderBuild.BuildAndroidApk` — PASS, `Builds/ShiftRun-Prototype.apk` 28 358 666 байт, SHA-256 `F2B8B2B2…A268939A`; установка/проверка этой сборки на устройстве — NOT RUN.
+- **Smoke на устройстве (2026-12-24, предыдущая сборка APK).** Samsung `SM-S901N`, Android 16/API 36, ADB `192.168.0.11:38209`, артефакты в `C:\Users\Public\smoke\`: холодный старт, portrait/меню, настройки и сохранение после перезапуска (после проверки возвращены `gyro=1.00`, `vibration=on`, `invert=off`), Retry и сохранение рекорда — PASS. При повторном запуске без ручного управления бегун погиб на `LowHurdle` ~27 м. Полный маршрут, свайпы/SHIFT/Echo Trail, реальный гироскоп, touch-fallback на Balance, сворачивание/возврат и новая сборка Sprint Review 01 на устройстве — NOT RUN.
+
+### 8.4. Что НЕ проверено
+
+- **§4.1–4.6 (ручные сценарии на Android):** частично выполнен smoke предыдущей сборки (см. §8.3); NOT RUN для новой сборки: реальный portrait/safe area на cutout-экране, тактильность свайпов, чтение/запись `PlayerPrefs` после перезапуска приложения в новой сборке, реальный гироскоп и его поведение после сворачивания/возврата, отображение UI/шрифтов на реальном экране.
+- **§5 (генерация):** NOT RUN — процедурная генерация в MVP не реализована; используется авторская последовательность из 7 сегментов, валидируемая `SegmentDefinition.Validate`/`TrackSequence.Validate`. Координаты и функциональные переходы S01–S07 покрыты `FullRunPlayModeTests`; непрерывное ручное прохождение игроком — NOT RUN.
 - **§6 (производительность):** замеры FPS, памяти, GC и нагрева на устройстве — NOT RUN. Профили качества Low/Medium/High реализованы (`QualityService`, проверено EditMode-тестами и применением при старте в PlayMode), object pooling не реализован; временные коллайдеры Echo Trail гарантированно отключаются (подтверждено PlayMode-тестами).
 - Визуальная оценка камеры, Echo Trail VFX, читаемости препятствий и safe area в Game view — NOT RUN (требуется интерактивный редактор/устройство).
 
-Статусы задач и следующий шаг — в `BACKLOG.md`; принятые решения — в `DECISIONS.md` (D-013…D-028).
+Статусы задач и следующий шаг — в `BACKLOG.md`; принятые решения — в `DECISIONS.md` (D-013…D-030).

@@ -249,6 +249,7 @@ namespace ShiftRun.EditorTools
             BuilderUtil.Set(follow, "offset", offset);
             BuilderUtil.Set(follow, "lookAtOffset", lookAtOffset);
             BuilderUtil.Set(follow, "smoothTime", 0.12f);
+            BuilderUtil.Set(follow, "verticalSmoothTime", 0.38f);
             BuilderUtil.SetBool(follow, "snapOnStart", true);
             return camera;
         }

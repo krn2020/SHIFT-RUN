@@ -2925,6 +2925,7 @@ MonoBehaviour:
   offset: {x: 0, y: 4.9, z: -7.6}
   lookAtOffset: {x: 0, y: 1.1, z: 8}
   smoothTime: 0.12
+  verticalSmoothTime: 0.38
   snapOnStart: 1
 --- !u!114 &483935611
 MonoBehaviour:

@@ -15,6 +15,6 @@ MonoBehaviour:
   swipeMinDistancePixels: 72
   referenceDpi: 160
   swipeMaxDuration: 0.7
-  gyroDeadZone: 0.15
-  gyroFullScale: 2
+  gyroDeadZoneDegrees: 4
+  gyroFullScaleDegrees: 30
   gyroSensitivityScale: 1

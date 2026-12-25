@@ -33,10 +33,10 @@
 - Три сцены: `Bootstrap` → `MainMenu` → `NeonDistrict_Prototype` (`Assets/_Project/Scenes`), зарегистрированы в Build Settings.
 - Авторский Prototype Run на 7 сегментов (~1000 м): Rooftop, First Shift, ParkourRail, BalanceBeam, EchoBridge, Hunter, TheBreach.
 - Реализованы: бег по 3 полосам, прыжок, подкат, столкновения/падение, SHIFT Явь↔Эхо с проверкой безопасности и cooldown, Perfect Shift, Echo Trail, rail-grind, Balance с гироскопом и touch fallback, Echo Shards, счёт/комбо/рекорды, сохранение настроек, MainMenu/HUD/Pause/Results/Settings, процедурные звук и музыка, профили качества Low/Medium/High (`QualityService`).
-- 55 runtime-скриптов, 10 editor-скриптов (контент-билдер и сборка APK), 12 файлов тестов.
-- Проверки (2026-12-24): EditMode `36/36 PASS`, PlayMode `25/25 PASS`, `ProjectBuilder.BuildAll` PASS, Android APK PASS — `Builds/ShiftRun-Prototype.apk` (28 355 166 байт, ARM64, IL2CPP, portrait, `com.shiftrun.prototype`, debug-подпись). Подробности — в `TEST_PLAN.md` §8.
+- 56 runtime-скриптов (включая `Input/TiltBalanceMath.cs`), 10 editor-скриптов (контент-билдер и сборка APK), 16 файлов тестов.
+- Проверки Sprint Review 01 (2026-12-25): EditMode `53/53 PASS`, PlayMode `37/37 PASS`, Android APK build PASS — `Builds/ShiftRun-Prototype.apk` (28 358 666 байт, SHA-256 `F2B8B2B285780F7C4AAD6804D6F99B8396361A45F220CA337DD16C26A268939A`, ARM64, IL2CPP, portrait, `com.shiftrun.prototype`, debug-подпись). В Sprint Review 01 исправлен наклон для гироскопа/баланса (`AttitudeSensor` + `Accelerometer` fallback, калибровка нейтрали), добавлено вертикальное сглаживание камеры, проведён аудит маршрута S01–S07 и добавлены автотесты. Подробности — в `TEST_PLAN.md` §8.
 
-**Не проверено:** запуск и ручные сценарии на реальном Android-устройстве (устройства нет), реальный гироскоп, замеры FPS/памяти/GC, визуальная оценка в Game view. Поэтому Android-задачи (`SR-070`, `SR-071`) не отмечены как `DONE` — см. `BACKLOG.md`.
+**Не проверено на устройстве в сборке Sprint Review 01:** реальный гироскоп и сворачивание/возврат приложения, свайпы/SHIFT/Echo Trail, полный ручной забег, замеры FPS/памяти/GC, визуальная оценка в Game view. Частичный smoke предыдущей сборки на Samsung `SM-S901N` (2026-12-24): холодный старт, portrait/меню, настройки, Retry и рекорд — PASS. Поэтому Android-задачи (`SR-070`, `SR-071`) не отмечены как `DONE` — см. `BACKLOG.md`.
 
 ## Базовая версия Unity
 

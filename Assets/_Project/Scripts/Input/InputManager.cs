@@ -2,17 +2,19 @@ using System;
 using ShiftRun.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Gyroscope = UnityEngine.InputSystem.Gyroscope;
 
 namespace ShiftRun.Input
 {
     /// <summary>
-    /// Single input layer: turns touch swipes, UI buttons, keyboard (editor fallback) and the
-    /// gyroscope into <see cref="RunnerCommand"/> events and a normalised balance value.
+    /// Single input layer: turns touch swipes, UI buttons, keyboard (editor fallback) and device
+    /// tilt (attitude sensor with accelerometer fallback) into <see cref="RunnerCommand"/> events
+    /// and a normalised balance value.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class InputManager : MonoBehaviour
     {
+        public const float TouchBalanceThreshold = 0.01f;
+
         public static InputManager Instance { get; private set; }
 
         [SerializeField] private InputConfig config;
@@ -24,10 +26,16 @@ namespace ShiftRun.Input
         private bool _gyroRequested;
         private bool _subscribedToFlow;
 
+        private InputDevice _enabledSensor;
+        private bool _enabledSensorIsAttitude;
+        private bool _needsCalibration;
+        private Quaternion _neutralAttitude = Quaternion.identity;
+        private float _neutralAccelerometerRoll;
+
         public InputConfig Config => config;
         public float BalanceInput { get; private set; }
         public bool GyroRequested => _gyroRequested;
-        public bool GyroAvailable => Gyroscope.current != null;
+        public bool GyroAvailable => TryGetActiveSensor(out _, out _);
 
         public event Action<RunnerCommand> CommandIssued;
 
@@ -72,11 +80,9 @@ namespace ShiftRun.Input
             }
 
             _subscribedToFlow = false;
+            _gyroRequested = false;
+            DisableSensor();
             ResetTransientState();
-            if (_gyroRequested)
-            {
-                SetGyroDeviceEnabled(false);
-            }
         }
 
         private void OnDestroy()
@@ -92,15 +98,39 @@ namespace ShiftRun.Input
             if (!hasFocus)
             {
                 ResetTransientState();
+                DisableSensor();
+            }
+        }
+
+        private void OnApplicationPause(bool pauseStatus)
+        {
+            if (pauseStatus)
+            {
+                ResetTransientState();
+                DisableSensor();
+                return;
+            }
+
+            if (_gyroRequested && IsGyroAllowedBySettings() && CanAcceptGameplayInput())
+            {
+                EnableSensorForBalance();
             }
         }
 
         private void HandleFlowStateChanged(GameState state)
         {
-            if (state != GameState.Running)
+            if (state == GameState.Running)
             {
-                ResetTransientState();
+                if (_gyroRequested && IsGyroAllowedBySettings())
+                {
+                    EnableSensorForBalance();
+                }
+
+                return;
             }
+
+            ResetTransientState();
+            DisableSensor();
         }
 
         private void Update()
@@ -146,20 +176,22 @@ namespace ShiftRun.Input
             _touchBalance = 0f;
         }
 
-        /// <summary>Gyro is only read while a balance segment explicitly requests it.</summary>
+        /// <summary>
+        /// Tilt sensor is only powered while a balance segment explicitly requests it and the
+        /// gyroscope setting is enabled. Neutral orientation is recalibrated on every enable.
+        /// </summary>
         public void RequestGyro(bool requested)
         {
-            if (_gyroRequested == requested)
+            if (requested)
             {
+                _gyroRequested = true;
+                EnableSensorForBalance();
                 return;
             }
 
-            _gyroRequested = requested;
-            SetGyroDeviceEnabled(requested);
-            if (!requested)
-            {
-                BalanceInput = 0f;
-            }
+            _gyroRequested = false;
+            DisableSensor();
+            BalanceInput = 0f;
         }
 
         public void ResetTransientState()
@@ -248,67 +280,184 @@ namespace ShiftRun.Input
 
         private void UpdateBalance()
         {
-            if (Mathf.Abs(_touchBalance) > 0.01f)
+            bool gyroAllowed = IsGyroAllowedBySettings();
+            if (!_gyroRequested || !gyroAllowed)
+            {
+                if (_enabledSensor != null)
+                {
+                    DisableSensor();
+                }
+            }
+            else if (_enabledSensor == null || !_enabledSensor.added)
+            {
+                EnableSensorForBalance();
+            }
+
+            if (Mathf.Abs(_touchBalance) > TouchBalanceThreshold)
             {
                 BalanceInput = Mathf.Clamp(_touchBalance, -1f, 1f);
                 return;
             }
 
-            if (!_gyroRequested)
+            if (!_gyroRequested || !gyroAllowed)
             {
                 BalanceInput = 0f;
                 return;
             }
 
-            var settings = GameServices.Instance != null ? GameServices.Instance.Settings.Current : null;
-            bool gyroEnabled = settings == null || settings.GyroEnabled;
-            Gyroscope gyro = Gyroscope.current;
-            if (!gyroEnabled || gyro == null)
+            if (_enabledSensor == null || !TryReadTiltDegrees(out float tiltDegrees))
             {
                 BalanceInput = 0f;
                 return;
             }
 
-            float raw = gyro.angularVelocity.ReadValue().z;
-            float deadZone = config != null ? config.GyroDeadZone : 0.15f;
-            float fullScale = config != null ? config.GyroFullScale : 2f;
-            float value = 0f;
-            if (Mathf.Abs(raw) > deadZone)
+            float deadZone = config != null ? config.GyroDeadZoneDegrees : 4f;
+            float fullScale = config != null ? config.GyroFullScaleDegrees : 30f;
+            float sensitivity = config != null ? config.GyroSensitivityScale : 1f;
+            bool invert = false;
+            var settings = GetSettings();
+            if (settings != null)
             {
-                float sign = Mathf.Sign(raw);
-                float normalized = Mathf.Clamp01((Mathf.Abs(raw) - deadZone) / Mathf.Max(0.01f, fullScale - deadZone));
-                float sensitivity = config != null ? config.GyroSensitivityScale : 1f;
-                if (settings != null)
-                {
-                    sensitivity *= settings.GyroSensitivity;
-                    if (settings.InvertGyro)
-                    {
-                        sign = -sign;
-                    }
-                }
-
-                value = Mathf.Clamp(sign * normalized * sensitivity, -1f, 1f);
+                sensitivity *= settings.GyroSensitivity;
+                invert = settings.InvertGyro;
             }
 
-            BalanceInput = value;
+            BalanceInput = TiltBalanceMath.NormalizeTilt(tiltDegrees, deadZone, fullScale, sensitivity, invert);
         }
 
-        private void SetGyroDeviceEnabled(bool enabled)
+        private bool TryReadTiltDegrees(out float tiltDegrees)
         {
-            Gyroscope gyro = Gyroscope.current;
-            if (gyro == null)
+            tiltDegrees = 0f;
+            if (_enabledSensor == null || !_enabledSensor.added)
+            {
+                return false;
+            }
+
+            if (_enabledSensorIsAttitude)
+            {
+                if (!(_enabledSensor is AttitudeSensor attitude))
+                {
+                    return false;
+                }
+
+                Quaternion current = attitude.attitude.ReadValue();
+                if (_needsCalibration)
+                {
+                    // Wait for a fresh sensor sample so an enabled device's default state
+                    // can never be captured as the neutral pose.
+                    if (!_enabledSensor.wasUpdatedThisFrame || !TiltBalanceMath.IsValidQuaternion(current))
+                    {
+                        return false;
+                    }
+
+                    _neutralAttitude = Quaternion.Normalize(current);
+                    _needsCalibration = false;
+                    return true;
+                }
+
+                return TiltBalanceMath.TryRollDegreesFromAttitude(_neutralAttitude, current, out tiltDegrees);
+            }
+
+            if (!(_enabledSensor is Accelerometer accelerometer))
+            {
+                return false;
+            }
+
+            Vector3 acceleration = accelerometer.acceleration.ReadValue();
+            if (!TiltBalanceMath.TryRollDegreesFromAcceleration(acceleration, out float currentRoll))
+            {
+                return false;
+            }
+
+            if (_needsCalibration)
+            {
+                if (!_enabledSensor.wasUpdatedThisFrame)
+                {
+                    return false;
+                }
+
+                _neutralAccelerometerRoll = currentRoll;
+                _needsCalibration = false;
+                tiltDegrees = 0f;
+                return true;
+            }
+
+            tiltDegrees = TiltBalanceMath.RelativeAngle(_neutralAccelerometerRoll, currentRoll);
+            return true;
+        }
+
+        private void EnableSensorForBalance()
+        {
+            if (!_gyroRequested || !IsGyroAllowedBySettings())
             {
                 return;
             }
 
-            if (enabled)
+            if (!TryGetActiveSensor(out InputDevice sensor, out bool isAttitude))
             {
-                InputSystem.EnableDevice(gyro);
+                return;
             }
-            else
+
+            bool sensorChanged = !ReferenceEquals(_enabledSensor, sensor) || _enabledSensorIsAttitude != isAttitude;
+            if (sensorChanged)
             {
-                InputSystem.DisableDevice(gyro);
+                DisableSensor();
+                _enabledSensor = sensor;
+                _enabledSensorIsAttitude = isAttitude;
+                _needsCalibration = true;
             }
+
+            if (_enabledSensor != null && !_enabledSensor.enabled)
+            {
+                InputSystem.EnableDevice(_enabledSensor);
+                _needsCalibration = true;
+            }
+        }
+
+        private void DisableSensor()
+        {
+            if (_enabledSensor != null && _enabledSensor.added && _enabledSensor.enabled)
+            {
+                InputSystem.DisableDevice(_enabledSensor);
+            }
+
+            _enabledSensor = null;
+            _enabledSensorIsAttitude = false;
+            _needsCalibration = false;
+        }
+
+        private static bool TryGetActiveSensor(out InputDevice sensor, out bool isAttitude)
+        {
+            AttitudeSensor attitude = AttitudeSensor.current;
+            if (attitude != null && attitude.added)
+            {
+                sensor = attitude;
+                isAttitude = true;
+                return true;
+            }
+
+            Accelerometer accelerometer = Accelerometer.current;
+            if (accelerometer != null && accelerometer.added)
+            {
+                sensor = accelerometer;
+                isAttitude = false;
+                return true;
+            }
+
+            sensor = null;
+            isAttitude = false;
+            return false;
+        }
+
+        private static Save.GameSettings GetSettings()
+        {
+            return GameServices.Instance != null ? GameServices.Instance.Settings.Current : null;
+        }
+
+        private static bool IsGyroAllowedBySettings()
+        {
+            Save.GameSettings settings = GetSettings();
+            return settings == null || settings.GyroEnabled;
         }
     }
 }

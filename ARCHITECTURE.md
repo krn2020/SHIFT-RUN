@@ -73,6 +73,8 @@ Assets/
 
 Игровые компоненты не должны знать, поступила команда из свайпа, кнопки или тестового ввода.
 
+Для Balance-секции наклон считается не по угловой скорости, а по ориентации: `AttitudeSensor` (основной) или `Accelerometer` (fallback) → `TiltBalanceMath` → `NormalizeTilt` (dead zone/full scale/sensitivity/inversion в градусах). Touch-fallback приоритетнее датчика; сенсор включается только по `RequestGyro(true)` и выключается вне баланса/на паузе/при потере фокуса, а нейтраль перекалибруется при каждом включении/возобновлении.
+
 ### 3.3. RunnerController
 
 Отвечает за состояние игрока и применение игровых команд. Не отвечает за распознавание свайпа, создание сегментов и расчёт счёта.
@@ -241,7 +243,7 @@ Assets/_Project/
   Scenes/         Bootstrap.unity, MainMenu.unity, NeonDistrict_Prototype.unity
   Scripts/
     Core/         GameFlow, GameServices, GameEvents, GameBootstrap, AudioService, SettingsService, QualityService, ISaveService, SaveKeys ...
-    Input/        InputManager, SwipeGestureDetector, InputConfig, RunnerCommand
+    Input/        InputManager, SwipeGestureDetector, TiltBalanceMath, InputConfig, RunnerCommand
     Player/       RunnerController, RunnerConfig
     CameraSystem/ FollowCamera
     Dimensions/   DimensionController, DimensionObject, DimensionObjectRegistry, DimensionConfig, DimensionTypes,
@@ -255,11 +257,11 @@ Assets/_Project/
                   BalanceHoldButton, UIRefs
     Save/         GameSettings, SettingsService, PlayerPrefsSaveService, ISaveService
   Tests/
-    EditMode/     5 файлов, 36 тестов
-    PlayMode/     PlayModeHarness + 6 файлов, 25 тестов
+    EditMode/     6 файлов, 53 теста
+    PlayMode/     PlayModeHarness + 9 файлов, 37 тестов
 ```
 
-Всего: 55 runtime-скриптов, 10 editor-скриптов, 12 файлов тестов. Пространства имён: `ShiftRun.Core`, `ShiftRun.Input`, `ShiftRun.Player`, `ShiftRun.CameraSystem`, `ShiftRun.Dimensions`, `ShiftRun.Track`, `ShiftRun.Obstacles`, `ShiftRun.Collectibles`, `ShiftRun.Scoring`, `ShiftRun.UI`, `ShiftRun.Save`, `ShiftRun.EditorTools`, `ShiftRun.Tests.*`.
+Всего: 56 runtime-скриптов (включая `Input/TiltBalanceMath.cs`), 10 editor-скриптов, 16 файлов тестов. Пространства имён: `ShiftRun.Core`, `ShiftRun.Input`, `ShiftRun.Player`, `ShiftRun.CameraSystem`, `ShiftRun.Dimensions`, `ShiftRun.Track`, `ShiftRun.Obstacles`, `ShiftRun.Collectibles`, `ShiftRun.Scoring`, `ShiftRun.UI`, `ShiftRun.Save`, `ShiftRun.EditorTools`, `ShiftRun.Tests.*`.
 
 ### 9.2. Отличия от исходных имён / плана
 
@@ -269,8 +271,8 @@ Assets/_Project/
 - Сервисы (`Save`, `Settings`, `Audio`, `Haptics`) собраны в `GameServices` (`DontDestroyOnLoad`), создаваемом `RuntimeInitializeOnLoadMethod`; `GameFlow` перезагружает сцены при Restart/ReturnToMenu.
 - Object pooling из §14.4 ТЗ пока не реализован: сегменты — авторские prefab'ы, создаваемые один раз при загрузке сцены; `Collectible` деактивируется и защищён от повторного сбора, но не возвращается в пул.
 - Профили качества: `QualityService` в `GameServices` при старте выбирает Low/Medium/High (десктоп/редактор — High; Android — по ядрам/ОЗУ) и меняет только рантайм-копию URP-ассета (`renderScale`, MSAA, тени/shadowmap) и `QualitySettings`; исходные ассеты на диск не сохраняются. `targetFrameRate = 60` и `NeverSleep` заданы в `GameServices`.
-- Ввод: `InputManager` — единая точка команд и состояния гироскопа/баланса; `SwipeGestureDetector` масштабирует порог по DPI; клавиатурный dev-fallback обрабатывается в `PauseMenuController` (только для отладки в редакторе).
-- Рендеринг: URP + один глобальный `Volume` (`NeonDistrictPostFx.asset`), один направленный свет; `FollowCamera` без Cinemachine.
+- Ввод: `InputManager` — единая точка команд и состояния гироскопа/баланса; `SwipeGestureDetector` масштабирует порог по DPI; наклон считается `TiltBalanceMath` по `AttitudeSensor`/`Accelerometer` с градусными `gyroDeadZoneDegrees`/`gyroFullScaleDegrees`; клавиатурный dev-fallback обрабатывается в `PauseMenuController` (только для отладки в редакторе).
+- Рендеринг: URP + один глобальный `Volume` (`NeonDistrictPostFx.asset`), один направленный свет; `FollowCamera` без Cinemachine — раздельное горизонтальное/продольное (`smoothTime = 0.12`) и вертикальное (`verticalSmoothTime = 0.38`) сглаживание, снэп при старте.
 
 ### 9.3. Поток выполнения
 
@@ -278,4 +280,4 @@ Assets/_Project/
 
 ### 9.4. Верификация
 
-Autotests и сборка: см. `TEST_PLAN.md` §8 (2026-12-24: EditMode 36/36 PASS, PlayMode 25/25 PASS). Ручная проверка на Android-устройстве не выполнялась (устройство отсутствует), поэтому Android-приёмка и визуальная полировка остаются открытыми (`BACKLOG.md`).
+Autotests и сборка: см. `TEST_PLAN.md` §8 (2026-12-25: EditMode 53/53 PASS, PlayMode 37/37 PASS, Android APK build PASS — 28 358 666 байт, SHA-256 `F2B8B2B2…A268939A`). На Samsung `SM-S901N` (Android 16/API 36) 2026-12-24 выполнен частичный smoke предыдущей сборки APK (холодный старт, portrait/меню, сохранение настроек, Retry, рекорд — PASS; полный маршрут, гироскоп и сворачивание — NOT RUN); новый APK на устройстве не проверялся (ADB-устройство в финале недоступно). Android-приёмка и визуальная полировка остаются открытыми (`BACKLOG.md`).

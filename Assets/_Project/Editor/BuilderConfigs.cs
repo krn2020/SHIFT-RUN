@@ -47,8 +47,8 @@ namespace ShiftRun.EditorTools
             BuilderUtil.Set(configs.Input, "swipeMinDistancePixels", 72f);
             BuilderUtil.Set(configs.Input, "referenceDpi", 160f);
             BuilderUtil.Set(configs.Input, "swipeMaxDuration", 0.7f);
-            BuilderUtil.Set(configs.Input, "gyroDeadZone", 0.15f);
-            BuilderUtil.Set(configs.Input, "gyroFullScale", 2f);
+            BuilderUtil.Set(configs.Input, "gyroDeadZoneDegrees", 4f);
+            BuilderUtil.Set(configs.Input, "gyroFullScaleDegrees", 30f);
             BuilderUtil.Set(configs.Input, "gyroSensitivityScale", 1f);
             EditorUtility.SetDirty(configs.Input);
 

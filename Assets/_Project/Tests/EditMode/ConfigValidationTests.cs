@@ -113,6 +113,41 @@ namespace ShiftRun.Tests.EditMode
         }
 
         [Test]
+        public void InputConfig_DefaultTiltRangeIsValid()
+        {
+            InputConfig config = Create<InputConfig>();
+
+            Assert.AreEqual(4f, config.GyroDeadZoneDegrees);
+            Assert.AreEqual(30f, config.GyroFullScaleDegrees);
+            Assert.IsTrue(config.Validate(out string error), error);
+        }
+
+        [Test]
+        public void InputConfig_RejectsFullScaleNotGreaterThanDeadZone()
+        {
+            InputConfig config = Create<InputConfig>();
+            var so = new UnityEditor.SerializedObject(config);
+            so.FindProperty("gyroDeadZoneDegrees").floatValue = 30f;
+            so.FindProperty("gyroFullScaleDegrees").floatValue = 30f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            Assert.IsFalse(config.Validate(out string error));
+            Assert.AreEqual("gyroFullScaleDegrees must be greater than gyroDeadZoneDegrees", error);
+        }
+
+        [Test]
+        public void InputConfig_RejectsNegativeDeadZone()
+        {
+            InputConfig config = Create<InputConfig>();
+            var so = new UnityEditor.SerializedObject(config);
+            so.FindProperty("gyroDeadZoneDegrees").floatValue = -1f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            Assert.IsFalse(config.Validate(out string error));
+            Assert.AreEqual("gyroDeadZoneDegrees must be >= 0", error);
+        }
+
+        [Test]
         public void DimensionMask_ContainsAndOppositeWork()
         {
             Assert.IsTrue(DimensionMask.Both.Contains(DimensionId.Reality));
