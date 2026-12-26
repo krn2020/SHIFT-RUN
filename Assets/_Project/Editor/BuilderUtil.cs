@@ -108,7 +108,7 @@ namespace ShiftRun.EditorTools
         }
 
         /// <summary>Creates a primitive visual with its collider removed (never blocks the runner).</summary>
-        public static GameObject CreateVisual(PrimitiveType type, string childName, Transform parent, Vector3 localPosition, Vector3 localScale, Material material, Quaternion? localRotation = null)
+        public static GameObject CreateVisual(PrimitiveType type, string childName, Transform parent, Vector3 localPosition, Vector3 localScale, Material material, Quaternion? localRotation = null, bool castShadows = false, bool receiveShadows = false)
         {
             GameObject go = GameObject.CreatePrimitive(type);
             go.name = childName;
@@ -126,11 +126,55 @@ namespace ShiftRun.EditorTools
             if (renderer != null && material != null)
             {
                 renderer.sharedMaterial = material;
-                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                renderer.receiveShadows = false;
+                renderer.shadowCastingMode = castShadows
+                    ? UnityEngine.Rendering.ShadowCastingMode.On
+                    : UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = receiveShadows;
             }
 
             return go;
+        }
+
+        /// <summary>Creates a box beam stretched between two local points (cables, braces, trusses).</summary>
+        public static GameObject CreateBeam(string childName, Transform parent, Vector3 from, Vector3 to, float thickness, Material material, bool castShadows = false, float depthScale = 1f)
+        {
+            Vector3 delta = to - from;
+            float length = delta.magnitude;
+            if (length < 0.0001f)
+            {
+                return null;
+            }
+
+            Vector3 direction = delta / length;
+            Vector3 up = Mathf.Abs(Vector3.Dot(direction, Vector3.up)) > 0.97f ? Vector3.forward : Vector3.up;
+            Quaternion rotation = Quaternion.LookRotation(direction, up);
+            Vector3 scale = new Vector3(thickness, thickness * depthScale, length);
+            return CreateVisual(PrimitiveType.Cube, childName, parent, (from + to) * 0.5f, scale, material, rotation, castShadows);
+        }
+
+        public static Transform FindDeep(Transform root, string childName)
+        {
+            if (root == null)
+            {
+                return null;
+            }
+
+            Transform[] all = root.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i].name == childName)
+                {
+                    return all[i];
+                }
+            }
+
+            return null;
+        }
+
+        public static Renderer FindRenderer(Transform root, string childName)
+        {
+            Transform found = FindDeep(root, childName);
+            return found != null ? found.GetComponent<Renderer>() : null;
         }
 
         /// <summary>Creates a primitive that keeps its collider (used for physical world geometry).</summary>

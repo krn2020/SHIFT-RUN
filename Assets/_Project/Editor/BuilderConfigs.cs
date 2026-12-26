@@ -1,3 +1,4 @@
+using ShiftRun.Art;
 using ShiftRun.Core;
 using ShiftRun.Dimensions;
 using ShiftRun.Input;
@@ -9,7 +10,7 @@ using UnityEngine;
 
 namespace ShiftRun.EditorTools
 {
-    /// <summary>Creates (or loads) the tuning ScriptableObjects and writes the MVP defaults.</summary>
+    /// <summary>Creates (or loads) the tuning and art-direction ScriptableObjects and writes defaults.</summary>
     internal sealed class BuilderConfigs
     {
         public RunnerConfig Runner;
@@ -17,12 +18,14 @@ namespace ShiftRun.EditorTools
         public DimensionConfig Dimension;
         public EchoTrailConfig EchoTrail;
         public ScoreConfig Score;
+        public ArtConfig Art;
 
         public static BuilderConfigs CreateOrLoad()
         {
             BuilderUtil.EnsureFolder(ProjectBuilder.Root + "/Data/Movement");
             BuilderUtil.EnsureFolder(ProjectBuilder.Root + "/Data/Dimensions");
             BuilderUtil.EnsureFolder(ProjectBuilder.Root + "/Data/Scoring");
+            BuilderUtil.EnsureFolder(ProjectBuilder.Root + "/Data/Art");
             BuilderUtil.EnsureFolder(ProjectBuilder.Root + "/Settings/Input");
 
             var configs = new BuilderConfigs();
@@ -57,6 +60,16 @@ namespace ShiftRun.EditorTools
             BuilderUtil.Set(configs.Dimension, "shiftCooldown", 1f);
             BuilderUtil.Set(configs.Dimension, "perfectShiftCooldownFactor", 0.5f);
             BuilderUtil.Set(configs.Dimension, "transitionDuration", 0.35f);
+            BuilderUtil.Set(configs.Dimension, "realityTheme.ambient", new Color(0.32f, 0.38f, 0.44f, 1f));
+            BuilderUtil.Set(configs.Dimension, "realityTheme.fog", new Color(0.12f, 0.17f, 0.22f, 1f));
+            BuilderUtil.Set(configs.Dimension, "realityTheme.background", new Color(0.085f, 0.12f, 0.16f, 1f));
+            BuilderUtil.Set(configs.Dimension, "realityTheme.keyLight", new Color(0.82f, 0.90f, 0.96f, 1f));
+            BuilderUtil.Set(configs.Dimension, "realityTheme.keyLightIntensity", 1.35f);
+            BuilderUtil.Set(configs.Dimension, "echoTheme.ambient", new Color(0.31f, 0.30f, 0.44f, 1f));
+            BuilderUtil.Set(configs.Dimension, "echoTheme.fog", new Color(0.17f, 0.15f, 0.29f, 1f));
+            BuilderUtil.Set(configs.Dimension, "echoTheme.background", new Color(0.12f, 0.11f, 0.20f, 1f));
+            BuilderUtil.Set(configs.Dimension, "echoTheme.keyLight", new Color(0.80f, 0.76f, 1f, 1f));
+            BuilderUtil.Set(configs.Dimension, "echoTheme.keyLightIntensity", 1.28f);
             EditorUtility.SetDirty(configs.Dimension);
 
             configs.EchoTrail = LoadOrCreate<EchoTrailConfig>(ProjectBuilder.Root + "/Data/Dimensions/EchoTrailConfig.asset");
@@ -75,7 +88,66 @@ namespace ShiftRun.EditorTools
             BuilderUtil.Set(configs.Score, "comboTimeout", 5f);
             EditorUtility.SetDirty(configs.Score);
 
+            configs.Art = LoadOrCreate<ArtConfig>(ProjectBuilder.Root + "/Data/Art/ArtConfig.asset");
+            WriteArtDefaults(configs.Art);
+            EditorUtility.SetDirty(configs.Art);
+
             return configs;
+        }
+
+        private static void WriteArtDefaults(ArtConfig art)
+        {
+            // Approved "Cinematic Fantasy Sci-Fi" palette for Neon District.
+            BuilderUtil.Set(art, "realityDeep", Hex("18232D"));
+            BuilderUtil.Set(art, "realitySlate", Hex("354450"));
+            BuilderUtil.Set(art, "realityStone", Hex("77858B"));
+            BuilderUtil.Set(art, "realityAmber", Hex("D39B53"));
+            BuilderUtil.Set(art, "realityTeal", Hex("4FAFC1"));
+
+            BuilderUtil.Set(art, "echoVoid", Hex("29233F"));
+            BuilderUtil.Set(art, "echoMauve", Hex("55466F"));
+            BuilderUtil.Set(art, "echoLilac", Hex("81749E"));
+            BuilderUtil.Set(art, "echoCyan", Hex("62CDE6"));
+            BuilderUtil.Set(art, "echoGold", Hex("E6B96C"));
+
+            BuilderUtil.Set(art, "hazardOrange", Hex("F26A32"));
+            BuilderUtil.Set(art, "hazardAmber", Hex("F2B94B"));
+            BuilderUtil.Set(art, "hazardRed", Hex("D94B45"));
+            BuilderUtil.Set(art, "collectibleGold", Hex("FFD166"));
+
+            BuilderUtil.Set(art, "playerSuit", Hex("22323E"));
+            BuilderUtil.Set(art, "playerFabric", Hex("D39B53"));
+            BuilderUtil.Set(art, "playerGlow", Hex("62CDE6"));
+
+            BuilderUtil.Set(art, "telegraphLeadTime", 1.4f);
+            BuilderUtil.Set(art, "telegraphMinLead", 1.2f);
+            BuilderUtil.Set(art, "telegraphMaxLead", 1.6f);
+            BuilderUtil.Set(art, "telegraphPulseHz", 3.2f);
+            BuilderUtil.Set(art, "telegraphIdleEmission", 0.35f);
+            BuilderUtil.Set(art, "telegraphAlertEmission", 2.6f);
+
+            BuilderUtil.Set(art, "shiftFlashDuration", 0.55f);
+            BuilderUtil.Set(art, "shiftRingStartRadius", 0.9f);
+            BuilderUtil.Set(art, "shiftRingEndRadius", 7.2f);
+            BuilderUtil.Set(art, "shiftSecondRingDelay", 0.07f);
+            BuilderUtil.Set(art, "shiftCurtainHeight", 3.8f);
+            BuilderUtil.Set(art, "perfectShiftRingBoost", 1.3f);
+            BuilderUtil.Set(art, "shiftFlashLightIntensity", 5f);
+            BuilderUtil.Set(art, "lowParticleCount", 8);
+            BuilderUtil.Set(art, "mediumParticleCount", 18);
+            BuilderUtil.Set(art, "highParticleCount", 32);
+
+            BuilderUtil.Set(art, "trailPulseHz", 2.2f);
+            BuilderUtil.Set(art, "trailIdleEmission", 1.4f);
+            BuilderUtil.Set(art, "trailActiveEmission", 2.4f);
+            BuilderUtil.Set(art, "trailWarningEmission", 3.2f);
+            BuilderUtil.Set(art, "trailSparkRateNormal", 6f);
+            BuilderUtil.Set(art, "trailSparkRateWarning", 14f);
+        }
+
+        private static Color Hex(string hex)
+        {
+            return ColorUtility.TryParseHtmlString("#" + hex, out Color color) ? color : Color.magenta;
         }
 
         private static T LoadOrCreate<T>(string path) where T : ScriptableObject

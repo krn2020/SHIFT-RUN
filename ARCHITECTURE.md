@@ -237,10 +237,10 @@ Touch / UI / Gyroscope
 ```text
 Assets/_Project/
   Art/            материалы URP/Lit, сгенерированный UI-спрайт circle.png
-  Data/           ScriptableObject-конфиги (Movement, Input, Dimensions, Scoring, Track)
-  Editor/         ProjectBuilder.BuildAll, BuilderBuild.BuildAndroidApk, BuilderMaterials/Configs/Prefabs/Track/Scenes/Ui
+  Data/           ScriptableObject-конфиги (Movement, Input, Dimensions, Scoring, Track, Art/ArtConfig.asset, PostFx/NeonDistrictPostFx.asset)
+  Editor/         ProjectBuilder.BuildAll, BuilderBuild.BuildAndroidApk, ArtCapture (look-dev), BuilderMaterials/Configs/Prefabs/Track/Scenes/Ui
   Prefabs/        Runner.prefab, TrackSegments/Segment_S01..S07.prefab
-  Scenes/         Bootstrap.unity, MainMenu.unity, NeonDistrict_Prototype.unity
+  Scenes/         Bootstrap.unity, MainMenu.unity, NeonDistrict_Prototype.unity, ArtPreview.unity (look-dev, не в Build Settings)
   Scripts/
     Core/         GameFlow, GameServices, GameEvents, GameBootstrap, AudioService, SettingsService, QualityService, ISaveService, SaveKeys ...
     Input/        InputManager, SwipeGestureDetector, TiltBalanceMath, InputConfig, RunnerCommand
@@ -256,12 +256,13 @@ Assets/_Project/
     UI/           MainMenuController, HUDController, PauseMenuController, ResultsPanel, SettingsPanel, SafeAreaFitter,
                   BalanceHoldButton, UIRefs
     Save/         GameSettings, SettingsService, PlayerPrefsSaveService, ISaveService
+    Art/          ArtConfig, ObstacleTelegraph, RunnerShiftAccent, ShiftTransitionController, EchoTrailVisuals
   Tests/
-    EditMode/     6 файлов, 53 теста
+    EditMode/     7 файлов, 58 тестов
     PlayMode/     PlayModeHarness + 9 файлов, 37 тестов
 ```
 
-Всего: 56 runtime-скриптов (включая `Input/TiltBalanceMath.cs`), 10 editor-скриптов, 16 файлов тестов. Пространства имён: `ShiftRun.Core`, `ShiftRun.Input`, `ShiftRun.Player`, `ShiftRun.CameraSystem`, `ShiftRun.Dimensions`, `ShiftRun.Track`, `ShiftRun.Obstacles`, `ShiftRun.Collectibles`, `ShiftRun.Scoring`, `ShiftRun.UI`, `ShiftRun.Save`, `ShiftRun.EditorTools`, `ShiftRun.Tests.*`.
+Всего: 61 runtime-скрипт (включая `Input/TiltBalanceMath.cs` и `Scripts/Art/*`), 11 editor-скриптов, 17 файлов тестов. Пространства имён: `ShiftRun.Core`, `ShiftRun.Input`, `ShiftRun.Player`, `ShiftRun.CameraSystem`, `ShiftRun.Dimensions`, `ShiftRun.Track`, `ShiftRun.Obstacles`, `ShiftRun.Collectibles`, `ShiftRun.Scoring`, `ShiftRun.UI`, `ShiftRun.Save`, `ShiftRun.Art`, `ShiftRun.EditorTools`, `ShiftRun.Tests.*`.
 
 ### 9.2. Отличия от исходных имён / плана
 
@@ -272,7 +273,8 @@ Assets/_Project/
 - Object pooling из §14.4 ТЗ пока не реализован: сегменты — авторские prefab'ы, создаваемые один раз при загрузке сцены; `Collectible` деактивируется и защищён от повторного сбора, но не возвращается в пул.
 - Профили качества: `QualityService` в `GameServices` при старте выбирает Low/Medium/High (десктоп/редактор — High; Android — по ядрам/ОЗУ) и меняет только рантайм-копию URP-ассета (`renderScale`, MSAA, тени/shadowmap) и `QualitySettings`; исходные ассеты на диск не сохраняются. `targetFrameRate = 60` и `NeverSleep` заданы в `GameServices`.
 - Ввод: `InputManager` — единая точка команд и состояния гироскопа/баланса; `SwipeGestureDetector` масштабирует порог по DPI; наклон считается `TiltBalanceMath` по `AttitudeSensor`/`Accelerometer` с градусными `gyroDeadZoneDegrees`/`gyroFullScaleDegrees`; клавиатурный dev-fallback обрабатывается в `PauseMenuController` (только для отладки в редакторе).
-- Рендеринг: URP + один глобальный `Volume` (`NeonDistrictPostFx.asset`), один направленный свет; `FollowCamera` без Cinemachine — раздельное горизонтальное/продольное (`smoothTime = 0.12`) и вертикальное (`verticalSmoothTime = 0.38`) сглаживание, снэп при старте.
+- Рендеринг: URP + один глобальный `Volume` (`NeonDistrictPostFx.asset`: ACES Tonemapping, Bloom 0.5/1.0/0.6, ColorAdjustments postExposure 0.5 / contrast 5 / saturation 8), один направленный свет; `FollowCamera` без Cinemachine — раздельное горизонтальное/продольное (`smoothTime = 0.12`) и вертикальное (`verticalSmoothTime = 0.38`) сглаживание, снэп при старте.
+- Арт-слой (Sprint Review 02): `ArtConfig` (SO) — палитры Яви/Эха, акценты, окно телеграфа, параметры SHIFT-VFX/Echo Trail/частиц; `ObstacleTelegraph`, `RunnerShiftAccent`, `ShiftTransitionController`, `EchoTrailVisuals` используют `ArtConfig` и `MaterialPropertyBlock` (без мутации общих материалов). Материалы (`Assets/_Project/Art/Materials`, 51 шт., 33 эмиссивных с `_EMISSION`) и вся геометрия генерируются Editor Builder'ом (`BuilderMaterials/Prefabs/Track/Scenes`); `ArtCapture` — editor-only утилита реального GPU-рендера look-dev кадров в `Logs/art_capture/` (вне player build).
 
 ### 9.3. Поток выполнения
 
@@ -280,4 +282,4 @@ Assets/_Project/
 
 ### 9.4. Верификация
 
-Autotests и сборка: см. `TEST_PLAN.md` §8 (2026-12-25: EditMode 53/53 PASS, PlayMode 37/37 PASS, Android APK build PASS — 28 358 666 байт, SHA-256 `F2B8B2B2…A268939A`). На Samsung `SM-S901N` (Android 16/API 36) 2026-12-24 выполнен частичный smoke предыдущей сборки APK (холодный старт, portrait/меню, сохранение настроек, Retry, рекорд — PASS; полный маршрут, гироскоп и сворачивание — NOT RUN); новый APK на устройстве не проверялся (ADB-устройство в финале недоступно). Android-приёмка и визуальная полировка остаются открытыми (`BACKLOG.md`).
+Autotests и сборка: см. `TEST_PLAN.md` §8 (Sprint Review 02, 2026-12-26: EditMode 58/58 PASS, PlayMode 37/37 PASS, `BuildAll` PASS, Android APK build PASS — 29 518 517 байт, SHA-256 `B979A5A53D77DBDE…E93ABA6D`; Sprint Review 01, 2026-12-25: EditMode 53/53 PASS, PlayMode 37/37 PASS, APK 28 358 666 байт, SHA-256 `F2B8B2B2…A268939A`). На Samsung `SM-S901N` (Android 16/API 36) 2026-12-24 выполнен частичный smoke предыдущей сборки APK (холодный старт, portrait/меню, сохранение настроек, Retry, рекорд — PASS; полный маршрут, гироскоп и сворачивание — NOT RUN); новый APK на устройстве не проверялся (ADB-устройство в финале недоступно). Android-приёмка и визуальная полировка остаются открытыми (`BACKLOG.md`).

@@ -8,6 +8,8 @@
 Повторные прогоны 2026-12-24 после добавления `QualityService`: EditMode `36/36 PASS`, PlayMode `25/25 PASS`.
 Sprint Review 01 (2026-12-25): EditMode `53/53 PASS`, PlayMode `37/37 PASS`, Android APK build PASS (`28 358 666` байт, SHA-256 `F2B8B2B285780F7C4AAD6804D6F99B8396361A45F220CA337DD16C26A268939A`). На Samsung `SM-S901N` (Android 16/API 36) 2026-12-24 выполнен частичный smoke предыдущей сборки APK: холодный старт, portrait/меню, сохранение настроек, Retry и рекорд — PASS; полный маршрут, гироскоп и сворачивание — NOT RUN; новая сборка на устройстве не проверялась.
 
+Sprint Review 02 (2026-12-26, ветка `sprint-review-02`): визуальная переработка Neon District в направлении «Cinematic Fantasy Sci-Fi». EditMode `58/58 PASS` (`Logs/editmode_final.xml`), PlayMode `37/37 PASS` (`Logs/playmode_final.xml`), `ProjectBuilder.BuildAll` PASS (`Logs/buildall.log`), Android APK build PASS — `Builds/ShiftRun-Prototype.apk`, 29 518 517 байт, SHA-256 `B979A5A53D77DBDE8025021E809E519F36206902A2D4C3DA7C3C1819E93ABA6D` (ARM64, IL2CPP, portrait, `com.shiftrun.prototype`, debug-подпись v2, не входит в Git). Реальные look-dev кадры из Unity GPU-рендера: `Logs/art_capture/01_art_preview.png` … `07_gameplay_echo.png` (7 PNG; `Logs/` в `.gitignore`). Проверка на Android-устройстве, замеры производительности и видео — NOT RUN.
+
 ## EPIC 0 — Аудит и каркас
 
 - [x] **SR-001 [P0] Аудит репозитория.** Определить, пустой ли проект, зафиксировать Unity version, проверить Git status и существующие сцены.
@@ -46,7 +48,7 @@ Sprint Review 01 (2026-12-25): EditMode `53/53 PASS`, PlayMode `37/37 PASS`, And
 - [x] **SR-031 [P1] Temporary collision lifecycle.** Надёжное включение/выключение временных платформ и очистка при restart/pause.
   - Статус: **DONE**. `trailRoot.SetActive(false)` + отключение рендереров; таймер замирает в Paused (timeScale 0); при смерти/рестарте коллайдеры не остаются включёнными. Проверено: `EchoTrailPlayModeTests.EchoTrail_TimerIsFrozenDuringPause_ThenCleanupCompletesAfterResume`, `EchoTrail_DeactivatesWhenRunnerDies`; `SceneFlowPlayModeTests` проверяет неактивность всех anchor после Restart — PASS.
 - [ ] **SR-032 [P2] Echo Trail visual pass.** Лента, частицы, звук, цветовая обратная связь.
-  - Статус: **IN PROGRESS**. Есть emission-материалы, blink-предупреждение, звук `SfxId.TrailActivate` и idle/active визуал якоря; частиц/VFX-ленты нет. Визуальная оценка на мобильном экране — NOT RUN.
+  - Статус: **DONE** (Sprint Review 02, визуальный проход; проверка на мобильном экране — NOT RUN, см. SR-071). `EchoTrailVisuals` + `ArtConfig`: светящаяся лента-ядро платформ, пульсация 2.2 Гц, яркость idle 1.4 / active 2.4 / warning 3.2 через `MaterialPropertyBlock`, blink-предупреждение 7 Гц, `ParticleSystem`-искры (6/с в норме, 14/с в предупреждении, бюджет частиц по профилю качества 8/18/32), звук `SfxId.TrailActivate`; визуал и коллайдеры гарантированно отключаются при деактивации/паузе/смерти/рестарте. Проверено: `EchoTrailPlayModeTests` (4 теста) и `SceneFlowPlayModeTests` — PASS; реальный кадр Эхо-участка — `Logs/art_capture/07_gameplay_echo.png`.
 
 ## EPIC 4 — Parkour / Gyroscope
 
@@ -60,7 +62,7 @@ Sprint Review 01 (2026-12-25): EditMode `53/53 PASS`, PlayMode `37/37 PASS`, And
 ## EPIC 5 — Gameplay content
 
 - [x] **SR-050 [P1] Obstacles set.** Минимум 6 типов препятствий, включая dimension-specific.
-  - Статус: **DONE** (визуал — placeholder-примитивы, ручная оценка читаемости — NOT RUN). В сегментах размещены 6 типов: `LowHurdle` (прыжок), `OverheadBeam` (подкат), `FullBlocker`, `OscillatingBarrier`, Reality-барьер, Echo-барьер; плюс `KillZone`/провалы. PlayMode покрывает lethal/non-lethal и dimension-объекты — PASS.
+  - Статус: **DONE** (Sprint Review 02: детализированные силуэты и телеграфы; ручная оценка на устройстве — NOT RUN, см. SR-071). В сегментах размещены 6 типов: `LowHurdle` (прыжок, шевроны вверх, янтарный), `FullBlocker` (смена полосы, ромб/крест, красный), `OverheadBeam` (подкат, шевроны вниз, оранжевый), `OscillatingBarrier` (тайминг, движущаяся рамка, янтарный), Reality-only барьер (бирюзовое поле с сеткой/ромбом), Echo-only барьер (лилово-циановое поле); плюс `KillZone`/провалы. `ObstacleTelegraph` + `ArtConfig`: пульсирующие шевроны/лучи и сигнальные огни за 1.2–1.6 c (номинал 1.4 c), 3.2 Гц, нарастание яркости `telegraphIdleEmission → telegraphAlertEmission`; форма и направление символов дополняют цвет. Проверено: PlayMode `FullRunPlayModeTests` (размещение всех препятствий, lethal/non-lethal, dimension-объекты), EditMode `ArtConfigTests` (5 тестов) — PASS; look-dev кадр `Logs/art_capture/01_art_preview.png`.
 - [ ] **SR-051 [P1] Collectibles.** Echo Shards/credits, pickup effect, counter.
   - Статус: **IN PROGRESS**. `Collectible` собирается один раз, скрывается, шлёт `GameEvents.CollectibleCollected`, увеличивает счётчик и комбо; проверено `CollectibleAndScorePlayModeTests.Collectible_GrantsOnce_AndCannotBeCollectedAgainAfterReactivation` — PASS. Object pool и отдельный pickup-VFX не реализованы (объект просто деактивируется).
 - [x] **SR-052 [P1] Segment sequence.** Собрать Rooftop → First Shift → Parkour → Echo Bridge → Hunter → Breach.
@@ -90,6 +92,25 @@ Sprint Review 01 (2026-12-25): EditMode `53/53 PASS`, PlayMode `37/37 PASS`, And
 - [x] **SR-073 [P1] Documentation update.** Поддержать актуальность README/architecture/test plan.
   - Статус: **DONE**. Обновлены `README.md`, `DECISIONS.md` (D-013…), `ARCHITECTURE.md` (§9 as-built), `TEST_PLAN.md` (§8 фактические прогоны), этот backlog.
 
+## EPIC 8 — Sprint Review 02: визуальная переработка Neon District (2026-12-26)
+
+- [x] **SR-080 [P1] ArtConfig и палитры Яви/Эха.** Централизованный `ArtConfig` (SO `Assets/_Project/Data/Art/ArtConfig.asset`) с палитрами Reality/Echo, hazard/collectible акцентами, окном телеграфа, параметрами SHIFT-VFX и Echo Trail; синхронизированные темы в `DimensionConfig`/`BuilderConfigs`.
+  - Статус: **DONE**. Runtime-компоненты (`ObstacleTelegraph`, `RunnerShiftAccent`, `EchoTrailVisuals`, `ShiftTransitionController`) читают `ArtConfig` и используют только `MaterialPropertyBlock`. Проверено: `ArtConfigTests` (5 тестов: валидность дефолтов и палитры, клэмп окна телеграфа, бюджет частиц по качеству, нарастание alert level, отклонение невалидного окна) — PASS.
+- [x] **SR-081 [P1] Детализированное окружение и сцены.** Процедурная архитектура и реквизит для S01–S07 (Reality-город: парапеты, рубки, трубы, антенны, окна полосами, рекламные панели без логотипов; Echo-слой: парящие монолиты, обелиски, разломы, святилище), диорама MainMenu, сцена `ArtPreview.unity` (6 препятствий + подписи 01–06).
+  - Статус: **DONE** (Editor Builder — источник истины; `ArtPreview` не входит в Build Settings). Проверено: `ProjectBuilder.BuildAll` PASS, `FullRunPlayModeTests` (S01–S07) PASS; реальные кадры `01_art_preview.png`, `02_main_menu.png`, `03`–`07`. Производительность на устройстве — NOT RUN (SR-072).
+- [x] **SR-082 [P1] 6 типов препятствий и телеграфы.** Различимые силуэты/символы/цвета для LowHurdle, FullBlocker, OverheadBeam, OscillatingBarrier, Reality-barrier, Echo-barrier; пульсирующие шевроны/лучи и сигнальные огни (`ObstacleTelegraph`).
+  - Статус: **DONE** (см. SR-050). Проверено: `FullRunPlayModeTests`, `ArtConfigTests` — PASS.
+- [x] **SR-083 [P1] SHIFT-переход и акцент бегуна.** `ShiftTransitionController` (два кольца, занавесь, вспышка света, искры, усиление при Perfect Shift, полное отключение по завершении) и `RunnerShiftAccent` (пульс модуля/визора, смена цвета при SHIFT).
+  - Статус: **DONE**. Проверено: `DimensionPlayModeTests` (SHIFT/Perfect Shift) PASS; реальные кадры `04_shift_gate_approach.png`, `05_shift_transition.png`, `06_shift_afterglow.png` (SHIFT выполнен через `DimensionController.TryShift()`, исход `Perfect`, измерение `Echo`).
+- [x] **SR-084 [P1] Визуальный Echo Trail.** Лента, пульсация, частицы, предупреждение, бюджет частиц по качеству.
+  - Статус: **DONE** (см. SR-032). Проверено: `EchoTrailPlayModeTests`, `SceneFlowPlayModeTests` — PASS.
+- [x] **SR-085 [P1] Визуал персонажа Runner01.** Графитовый костюм, янтарный тканевый акцент, броня/ткань, светящийся визор и SHIFT-модуль на спине, контактные акценты обуви, анимация бега/прыжка/подката.
+  - Статус: **DONE**. Проверено: `RunnerPrefab` пересобран `BuildAll`, `FullRunPlayModeTests`/`SceneFlowPlayModeTests` — PASS; персонаж виден в кадрах `01`, `03`–`07`.
+- [x] **SR-086 [P1] Look-dev захват и документация.** Editor-only `ArtCapture` (реальный GPU-рендер: `CaptureArtPreview`, `CaptureMainMenuDiorama`, `CaptureGameplayPlayMode`), обновление `ART_GUIDE.md`, `BACKLOG.md`, `TEST_PLAN.md`, `DECISIONS.md`.
+  - Статус: **DONE**. Получены 7 PNG в `Logs/art_capture/` (в `.gitignore`); `ArtCapture` не входит в player build.
+- [ ] **SR-087 [P1] Проверка визуального прохода на Android-устройстве.** Установить новый APK, оценить читаемость 6 препятствий/телеграфов, SHIFT-VFX и Echo Trail на реальном экране, замерить FPS/память/GC после утяжеления геометрии.
+  - Статус: **IN PROGRESS / NOT RUN** — ADB-устройство в окружении недоступно (см. SR-071, SR-072, `TEST_PLAN.md` §8.4).
+
 ## Рекомендуемый порядок
 
 SR-001 → SR-002 → SR-003 → SR-010 → SR-013 → SR-011 → SR-012 → SR-020 → SR-021 → SR-022 → SR-030 → SR-031 → SR-040 → SR-050 → SR-051 → SR-052 → SR-060 → SR-061 → SR-062 → SR-070 → SR-071 → SR-072.
@@ -98,8 +119,8 @@ SR-001 → SR-002 → SR-003 → SR-010 → SR-013 → SR-011 → SR-012 → SR-
 
 ## Следующие шаги
 
-1. **SR-071/SR-070 (нужно устройство):** установить `Builds/ShiftRun-Prototype.apk` на Android ARM64 (minSdk 26), пройти `TEST_PLAN.md` §4, записать модель/версию Android/результаты, проверить гироскоп и touch fallback, сворачивание/возврат, сохранение рекорда после перезапуска приложения.
-2. **SR-051/SR-072:** добавить пул для collectibles (и при необходимости сегментов), замерить FPS/память/GC на устройстве; профили качества Low/Medium/High уже реализованы (`QualityService`).
-3. **SR-052/SR-053:** пройти Prototype Run до `FinishLine` целиком, проверить достижимость маршрутов без gyro и с gyro, при необходимости подстроить расстановку препятствий.
-4. **SR-032/SR-013:** визуальный проход Echo Trail и камеры в Game view/на устройстве, добавить простые VFX (лента/частицы) и проверить читаемость сигналов препятствий.
+1. **SR-087/SR-071/SR-070 (нужно устройство):** установить `Builds/ShiftRun-Prototype.apk` (Sprint Review 02, 29 518 517 байт) на Android ARM64 (minSdk 26), пройти `TEST_PLAN.md` §4.1–4.7, записать модель/версию Android/результаты, проверить гироскоп и touch fallback, сворачивание/возврат, сохранение рекорда после перезапуска, читаемость препятствий/телеграфов, SHIFT и Echo Trail на экране.
+2. **SR-072/SR-051:** замерить FPS/память/GC на устройстве после утяжеления геометрии; при необходимости снизить плотность фоновых объектов для Low/Medium; добавить пул для collectibles и pickup-VFX.
+3. **SR-052/SR-053:** пройти Prototype Run до `FinishLine` целиком вручную, проверить достижимость маршрутов без gyro и с gyro, при необходимости подстроить расстановку препятствий.
+4. **SR-013/UI:** визуальный проход UI/safe area на устройстве; при желании — короткое видео SHIFT-перехода из реального рендера.
 5. Перед релизом: решить вопрос стандартного Android-разрешения `INTERNET`, добавляемого Unity по умолчанию (сетевых SDK/кода в проекте нет), и заменить debug-подпись на собственную вне репозитория.

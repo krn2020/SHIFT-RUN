@@ -33,10 +33,11 @@
 - Три сцены: `Bootstrap` → `MainMenu` → `NeonDistrict_Prototype` (`Assets/_Project/Scenes`), зарегистрированы в Build Settings.
 - Авторский Prototype Run на 7 сегментов (~1000 м): Rooftop, First Shift, ParkourRail, BalanceBeam, EchoBridge, Hunter, TheBreach.
 - Реализованы: бег по 3 полосам, прыжок, подкат, столкновения/падение, SHIFT Явь↔Эхо с проверкой безопасности и cooldown, Perfect Shift, Echo Trail, rail-grind, Balance с гироскопом и touch fallback, Echo Shards, счёт/комбо/рекорды, сохранение настроек, MainMenu/HUD/Pause/Results/Settings, процедурные звук и музыка, профили качества Low/Medium/High (`QualityService`).
-- 56 runtime-скриптов (включая `Input/TiltBalanceMath.cs`), 10 editor-скриптов (контент-билдер и сборка APK), 16 файлов тестов.
-- Проверки Sprint Review 01 (2026-12-25): EditMode `53/53 PASS`, PlayMode `37/37 PASS`, Android APK build PASS — `Builds/ShiftRun-Prototype.apk` (28 358 666 байт, SHA-256 `F2B8B2B285780F7C4AAD6804D6F99B8396361A45F220CA337DD16C26A268939A`, ARM64, IL2CPP, portrait, `com.shiftrun.prototype`, debug-подпись). В Sprint Review 01 исправлен наклон для гироскопа/баланса (`AttitudeSensor` + `Accelerometer` fallback, калибровка нейтрали), добавлено вертикальное сглаживание камеры, проведён аудит маршрута S01–S07 и добавлены автотесты. Подробности — в `TEST_PLAN.md` §8.
+- 61 runtime-скрипт (включая `Input/TiltBalanceMath.cs` и `Scripts/Art/*`), 11 editor-скриптов (контент-билдер, `ArtCapture`, сборка APK), 17 файлов тестов.
+- Проверки Sprint Review 02 (2026-12-26, ветка `sprint-review-02`, визуальная переработка Neon District в направлении «Cinematic Fantasy Sci-Fi»): EditMode `58/58 PASS`, PlayMode `37/37 PASS`, `ProjectBuilder.BuildAll` PASS, Android APK build PASS — `Builds/ShiftRun-Prototype.apk` (29 518 517 байт, SHA-256 `B979A5A53D77DBDE8025021E809E519F36206902A2D4C3DA7C3C1819E93ABA6D`, ARM64, IL2CPP, portrait, `com.shiftrun.prototype`, debug-подпись v2). Добавлены `ArtConfig` (палитры Яви/Эха, VFX-параметры), детализированное процедурное окружение S01–S07 и диорама меню, 6 читаемых типов препятствий с телеграфами, `ShiftTransitionController`, `RunnerShiftAccent`, `EchoTrailVisuals`, обновлённый персонаж, сцена `ArtPreview.unity` и editor-only `ArtCapture` (7 реальных look-dev PNG в `Logs/art_capture/`). Подробности — в `ART_GUIDE.md` и `TEST_PLAN.md` §8.5.
+- Проверки Sprint Review 01 (2026-12-25): EditMode `53/53 PASS`, PlayMode `37/37 PASS`, Android APK build PASS (28 358 666 байт, SHA-256 `F2B8B2B285780F7C4AAD6804D6F99B8396361A45F220CA337DD16C26A268939A`). Исправлен наклон для гироскопа/баланса (`AttitudeSensor` + `Accelerometer` fallback, калибровка нейтрали), добавлено вертикальное сглаживание камеры, проведён аудит маршрута S01–S07.
 
-**Не проверено на устройстве в сборке Sprint Review 01:** реальный гироскоп и сворачивание/возврат приложения, свайпы/SHIFT/Echo Trail, полный ручной забег, замеры FPS/памяти/GC, визуальная оценка в Game view. Частичный smoke предыдущей сборки на Samsung `SM-S901N` (2026-12-24): холодный старт, portrait/меню, настройки, Retry и рекорд — PASS. Поэтому Android-задачи (`SR-070`, `SR-071`) не отмечены как `DONE` — см. `BACKLOG.md`.
+**Не проверено на устройстве в сборке Sprint Review 02:** реальный гироскоп и сворачивание/возврат приложения, свайпы/SHIFT/Echo Trail, полный ручной забег, замеры FPS/памяти/GC после утяжеления геометрии, визуальная оценка на экране телефона. Частичный smoke предыдущей сборки на Samsung `SM-S901N` (2026-12-24): холодный старт, portrait/меню, настройки, Retry и рекорд — PASS. Поэтому Android-задачи (`SR-070`, `SR-071`, `SR-087`) не отмечены как `DONE` — см. `BACKLOG.md`.
 
 ## Базовая версия Unity
 
@@ -67,11 +68,10 @@
 
 - Только один авторский Prototype Run; процедурной генерации, Endless Run и дополнительных режимов нет.
 - Нет object pooling для collectibles/повторяемых объектов; профили качества Low/Medium/High реализованы (`QualityService`), но замеры производительности на устройстве не проводились.
-- Echo Trail: emission/blink/SFX без частиц и VFX-ленты.
-- Арт — placeholder-примитивы и собственные материалы; TMP-шрифт динамический (`LiberationSans SDF`), кириллица подгружается из системных шрифтов.
+- Арт — собственные процедурные материалы URP/Lit и геометрия из Unity primitives (без внешних ассетов); TMP-шрифт динамический (`LiberationSans SDF`), кириллица подгружается из системных шрифтов.
 - APK подписан debug-ключом; Unity добавляет стандартное разрешение `android.permission.INTERNET` (сетевых SDK/кода нет) — убрать/пересмотреть перед релизом.
-- Ручной тест на Android-устройстве и визуальная приёмка — NOT RUN (см. `TEST_PLAN.md` §8, `BACKLOG.md`).
+- Ручной тест на Android-устройстве и визуальная приёмка на устройстве — NOT RUN (см. `TEST_PLAN.md` §8, `BACKLOG.md`); look-dev кадры сняты в редакторе через реальный GPU-рендер.
 
 ## Как передать агенту дальше
 
-Следующие итерации — из раздела «Следующие шаги» в `BACKLOG.md`: устройственный smoke-тест (`SR-071`), пулинг и производительность (`SR-072`), сквозное прохождение Prototype Run (`SR-052`), визуальный проход Echo Trail и камеры (`SR-032`, `SR-013`). Правила работы агента — в `AGENTS.md`.
+Следующие итерации — из раздела «Следующие шаги» в `BACKLOG.md`: устройственный smoke-тест и оценка визуала на экране (`SR-087`, `SR-071`), замеры производительности после утяжеления геометрии и пулинг (`SR-072`, `SR-051`), сквозное ручное прохождение Prototype Run (`SR-052`), визуальный проход UI/safe area на устройстве (`SR-013`). Правила работы агента — в `AGENTS.md`.

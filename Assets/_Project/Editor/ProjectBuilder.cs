@@ -87,8 +87,8 @@ namespace ShiftRun.EditorTools
             }
 
             Sprite circleSprite = CreateCircleSprite();
-            BuilderMaterials materials = BuilderMaterials.Create();
             BuilderConfigs configs = BuilderConfigs.CreateOrLoad();
+            BuilderMaterials materials = BuilderMaterials.Create(configs.Art);
 
             GameObject runnerPrefab = BuilderPrefabs.BuildRunnerPrefab(materials, configs.Runner);
             List<TrackSegment> segmentPrefabs = BuilderTrack.BuildSegmentPrefabs(materials, configs);
@@ -97,6 +97,7 @@ namespace ShiftRun.EditorTools
             BuilderScenes.BuildGameplayScene(materials, configs, sequence, runnerPrefab, font, circleSprite);
             BuilderScenes.BuildMainMenuScene(materials, configs, runnerPrefab, font, circleSprite);
             BuilderScenes.BuildBootstrapScene();
+            BuilderScenes.BuildArtPreviewScene(materials, configs, font);
 
             BuilderScenes.ApplyBuildSettings();
             BuilderProjectSettings.Apply();

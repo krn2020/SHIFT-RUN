@@ -78,6 +78,16 @@
 - Запустить Retry.
 - Перезапустить приложение и проверить сохранение best score/settings.
 
+### 4.7. Визуальный проход Sprint Review 02 (устройство/Game view)
+
+- На старте S01 различить 6 типов препятствий по силуэту, символу и цвету (не только по цвету): LowHurdle, FullBlocker, OverheadBeam, OscillatingBarrier, Reality-barrier, Echo-barrier.
+- Убедиться, что телеграф (пульсация шевронов/лучей, сигнальные огни) заметен заранее и не сливается с фоном; фоновые башни не перекрывают линию движения.
+- Выполнить SHIFT на S02: видны кольца, занавесь, вспышка и искры, послесвечение гаснет, эффекты полностью исчезают после завершения; при Perfect Shift кольца усилены.
+- Проверить смену палитры Явь→Эхо: холодный графит/бирюза/янтарь → фиолет/лиловый/циан/золото; отличия не только по оттенку.
+- Активировать Echo Trail: лента светится, пульсирует, мигает перед исчезновением, искры не просаживают FPS; после таймаута/паузы/рестарта визуал и коллайдеры выключены.
+- Оценить читаемость персонажа (графитовый костюм, янтарный акцент, светящийся визор/модуль) на тёмном фоне.
+- Проверить отсутствие выгорания ярких поверхностей в белый и избыточного bloom; при необходимости — подстроить `ArtConfig`/постобработку.
+
 ## 5. Тесты трассы / невозможные комбинации
 
 До включения случайной генерации:
@@ -167,4 +177,33 @@ EditMode-покрытие (53/53 PASS): валидация конфигов (`Ru
 - **§6 (производительность):** замеры FPS, памяти, GC и нагрева на устройстве — NOT RUN. Профили качества Low/Medium/High реализованы (`QualityService`, проверено EditMode-тестами и применением при старте в PlayMode), object pooling не реализован; временные коллайдеры Echo Trail гарантированно отключаются (подтверждено PlayMode-тестами).
 - Визуальная оценка камеры, Echo Trail VFX, читаемости препятствий и safe area в Game view — NOT RUN (требуется интерактивный редактор/устройство).
 
-Статусы задач и следующий шаг — в `BACKLOG.md`; принятые решения — в `DECISIONS.md` (D-013…D-030).
+### 8.5. Sprint Review 02: визуальная переработка Neon District (2026-12-26)
+
+Окружение: Windows, ветка `sprint-review-02` (ответвлена от `origin/sprint-review-01` `1702182`), Unity Editor `6000.7.1f1`, URP `17.7.0`, захват кадров — GPU Direct3D12 (RTX 3080), `-batchmode` без `-nographics`.
+
+| Проверка | Команда / артефакт | Результат |
+|---|---|---|
+| Компиляция и пересборка контента | `Unity.exe -batchmode -nographics -projectPath <repo> -executeMethod ShiftRun.EditorTools.ProjectBuilder.BuildAll -quit -logFile Logs/buildall.log` | PASS, exit 0, `[ProjectBuilder] BuildAll finished successfully.` |
+| EditMode tests | `-batchmode -nographics -runTests -testPlatform EditMode -testResults Logs/editmode_final.xml` | PASS — 58/58, 0 failed, 0 skipped (включая 5 новых `ArtConfigTests`) |
+| PlayMode tests | `-batchmode -nographics -runTests -testPlatform PlayMode -testResults Logs/playmode_final.xml` | PASS — 37/37, 0 failed, 0 skipped |
+| Look-dev: ArtPreview | `-batchmode -executeMethod ShiftRun.EditorTools.ArtCapture.CaptureArtPreview` | PASS — `Logs/art_capture/01_art_preview.png` (1920×1080, читаемые подписи 01–06, 6 препятствий, палитры Яви/Эха) |
+| Look-dev: MainMenu | `-executeMethod ShiftRun.EditorTools.ArtCapture.CaptureMainMenuDiorama` | PASS — `Logs/art_capture/02_main_menu.png` (1080×1920, диорама + реальный UI) |
+| Look-dev: реальный геймплей в Play Mode | `-executeMethod ShiftRun.EditorTools.ArtCapture.CaptureGameplayPlayMode` | PASS — `03_gameplay_reality.png`, `04_shift_gate_approach.png`, `05_shift_transition.png`, `06_shift_afterglow.png`, `07_gameplay_echo.png` (1080×1920); `TryShift()` на гейте S02 → `Perfect`, `Reality → Echo` |
+| Android APK build | `-batchmode -nographics -quit -buildTarget Android -executeMethod ShiftRun.EditorTools.BuilderBuild.BuildAndroidApk -logFile Logs/build_apk.log` | PASS, exit 0, 122.8 s, 3 сцены; `Builds/ShiftRun-Prototype.apk` — 29 518 517 байт, SHA-256 `B979A5A53D77DBDE8025021E809E519F36206902A2D4C3DA7C3C1819E93ABA6D` |
+| APK metadata / подпись | `aapt2 dump badging`, `apksigner verify --verbose --print-certs` (OpenJDK из Unity AndroidPlayer) | `package='com.shiftrun.prototype'`, versionCode `1`, versionName `0.1.0`, compileSdk/targetSdk `36`, `native-code='arm64-v8a'`; подпись `Android Debug`, APK Signature Scheme v2 — `Verifies` (2026-12-26, новая сборка) |
+| Материалы | статическая проверка `Assets/_Project/Art/Materials/*.mat` | 51 материал, 33 эмиссивных, у всех эмиссивных присутствует ключевое слово `_EMISSION` |
+| Smoke на Android-устройстве | `TEST_PLAN.md` §4.1–4.7 | NOT RUN — ADB-устройство в окружении отсутствует; предыдущий частичный smoke относится к сборке 2026-12-24 |
+| Замеры FPS/памяти/GC, видео | `TEST_PLAN.md` §6 | NOT RUN |
+
+Что сделано в Sprint Review 02 (подробно — `ART_GUIDE.md`):
+- `ArtConfig` (SO) — централизованные палитры Яви/Эха, опасностей, collectibles, персонажа, окна телеграфа, параметры SHIFT-VFX, Echo Trail, бюджета частиц; 5 EditMode-тестов.
+- Emission-фикс: `MaterialGlobalIlluminationFlags.RealtimeDirectEmission | RealtimeIndirectEmission` + `_EMISSION` + `_EmissionColor`, интенсивности 33 материалов сбалансированы; постобработка — ACES Tonemapping, Bloom 0.5/1.0/0.6, ColorAdjustments (postExposure 0.5, contrast 5, saturation 8); ambient/fog/background подняты и синхронизированы в `BuilderScenes`, `BuilderConfigs`, `DimensionConfig`.
+- Детализированное процедурное окружение S01–S07, диорама MainMenu, сцена `ArtPreview.unity`; 6 типов препятствий с различимыми силуэтами/символами; `ObstacleTelegraph`; `ShiftTransitionController`; `RunnerShiftAccent`; `EchoTrailVisuals`; обновлённый `RunnerVisualController`/`Runner.prefab`; удалены legacy-материалы (`M_BuildingDark/Mid`, `M_NeonCyan/Magenta/Violet/White`, `M_TrackConcrete/Edge`).
+- Editor-only `ArtCapture` (в player build не входит) и временная правка edit-mode захвата (двойной `camera.Render()` из-за нестабильного первого post-processed кадра после открытия сцены).
+
+Ограничения и что НЕ проверено:
+- Проверка на реальном Android-устройстве (включая §4.7), замеры производительности после утяжеления геометрии, непрерывное ручное прохождение — NOT RUN (нет ADB-устройства).
+- Видео SHIFT-перехода не записывалось; предоставлены только PNG из реального рендера Unity.
+- `ArtCapture` — служебная look-dev утилита; в релизную сборку не входит.
+
+Статусы задач и следующий шаг — в `BACKLOG.md`; принятые решения — в `DECISIONS.md` (D-013…D-035).

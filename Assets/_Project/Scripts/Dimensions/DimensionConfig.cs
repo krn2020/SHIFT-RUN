@@ -26,21 +26,21 @@ namespace ShiftRun.Dimensions
         [Header("Reality theme")]
         [SerializeField] private WorldTheme realityTheme = new WorldTheme
         {
-            ambient = new Color(0.16f, 0.22f, 0.30f),
-            fog = new Color(0.05f, 0.09f, 0.14f),
-            background = new Color(0.03f, 0.05f, 0.09f),
-            keyLight = new Color(0.72f, 0.86f, 1f),
-            keyLightIntensity = 1.25f
+            ambient = new Color(0.32f, 0.38f, 0.44f),
+            fog = new Color(0.12f, 0.17f, 0.22f),
+            background = new Color(0.085f, 0.12f, 0.16f),
+            keyLight = new Color(0.82f, 0.90f, 0.96f),
+            keyLightIntensity = 1.35f
         };
 
         [Header("Echo theme")]
         [SerializeField] private WorldTheme echoTheme = new WorldTheme
         {
-            ambient = new Color(0.22f, 0.14f, 0.36f),
-            fog = new Color(0.10f, 0.04f, 0.20f),
-            background = new Color(0.05f, 0.02f, 0.11f),
-            keyLight = new Color(0.72f, 0.55f, 1f),
-            keyLightIntensity = 1.10f
+            ambient = new Color(0.31f, 0.30f, 0.44f),
+            fog = new Color(0.17f, 0.15f, 0.29f),
+            background = new Color(0.12f, 0.11f, 0.20f),
+            keyLight = new Color(0.80f, 0.76f, 1f),
+            keyLightIntensity = 1.28f
         };
 
         public DimensionId InitialDimension => initialDimension;
