@@ -36,3 +36,6 @@ Thumbs.db
 
 # Crash reports
 sysinfo.txt
+
+# Nested local clone used for a second editor window
+/SHIFT-RUN/

@@ -25,10 +25,11 @@ namespace ShiftRun.Tests.EditMode
         public void ArtConfig_DefaultsAreValidAndUseApprovedPalette()
         {
             Assert.IsTrue(_config.Validate(out string error), error);
-            Assert.AreEqual(new Color(0.949f, 0.416f, 0.196f, 1f), _config.HazardOrange);
-            Assert.AreEqual(new Color(0.949f, 0.725f, 0.294f, 1f), _config.HazardAmber);
-            Assert.AreEqual(new Color(0.851f, 0.294f, 0.271f, 1f), _config.HazardRed);
-            Assert.AreEqual(new Color(1f, 0.820f, 0.400f, 1f), _config.CollectibleGold);
+            // Sprint Review 03 palette: slightly desaturated, less bloom-prone hazard/collectible tones.
+            Assert.AreEqual(new Color(0.910f, 0.345f, 0.180f, 1f), _config.HazardOrange);
+            Assert.AreEqual(new Color(0.960f, 0.690f, 0.255f, 1f), _config.HazardAmber);
+            Assert.AreEqual(new Color(0.835f, 0.220f, 0.205f, 1f), _config.HazardRed);
+            Assert.AreEqual(new Color(0.980f, 0.760f, 0.365f, 1f), _config.CollectibleGold);
             Assert.AreNotEqual(_config.RealityDeep, _config.EchoVoid);
             Assert.AreNotEqual(_config.RealityTeal, _config.EchoCyan);
         }
