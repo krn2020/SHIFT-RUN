@@ -39,13 +39,13 @@ namespace ShiftRun.EditorTools
             ArtConfig art = configs.Art;
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             ConfigureEnvironment(
-                ambient: new Color(0.32f, 0.38f, 0.44f),
-                fog: new Color(0.12f, 0.17f, 0.22f),
-                background: new Color(0.085f, 0.12f, 0.16f),
-                fogDensity: 0.0105f);
+                ambient: new Color(0.34f, 0.35f, 0.35f),
+                fog: new Color(0.14f, 0.16f, 0.17f),
+                background: new Color(0.065f, 0.078f, 0.086f),
+                fogDensity: 0.0085f);
 
             // Key light: cool moonlit tone. Warm amber + teal fills frame the city without HDR overblow.
-            Light keyLight = CreateDirectionalLight("Key Light", new Vector3(52f, -34f, 0f), new Color(0.82f, 0.90f, 0.96f), 1.35f, LightShadows.Soft, 0.62f);
+            Light keyLight = CreateDirectionalLight("Key Light", new Vector3(52f, -34f, 0f), new Color(0.91f, 0.89f, 0.82f), 1.28f, LightShadows.Soft, 0.62f);
             CreatePointLight("Fill Light Amber", new Vector3(-5.6f, 4.4f, -2.6f), Color.Lerp(art.RealityAmber, Color.white, 0.12f), 5.5f, 18f);
             CreatePointLight("Fill Light Teal", new Vector3(5.8f, 4.0f, 1.5f), Color.Lerp(art.RealityTeal, Color.white, 0.08f), 4.6f, 18f);
             CreatePointLight("Rim Light Far", new Vector3(0f, 5.6f, 9f), Color.Lerp(art.RealityAmber, art.HazardOrange, 0.35f), 4.2f, 22f);
@@ -614,9 +614,9 @@ namespace ShiftRun.EditorTools
 
             // Restrained bloom: only hot emissive accents glow; HDR threshold keeps the city readable.
             bloom.active = true;
-            bloom.intensity.Override(0.5f);
-            bloom.threshold.Override(1.0f);
-            bloom.scatter.Override(0.6f);
+            bloom.intensity.Override(0.28f);
+            bloom.threshold.Override(1.22f);
+            bloom.scatter.Override(0.48f);
             EditorUtility.SetDirty(bloom);
 
             // ACES tone mapping keeps saturated HDR emission (amber / teal / cyan / violet) from clipping to white.
@@ -644,9 +644,9 @@ namespace ShiftRun.EditorTools
             }
 
             colorAdjustments.active = true;
-            colorAdjustments.postExposure.Override(0.5f);
-            colorAdjustments.contrast.Override(5f);
-            colorAdjustments.saturation.Override(8f);
+            colorAdjustments.postExposure.Override(0.18f);
+            colorAdjustments.contrast.Override(7f);
+            colorAdjustments.saturation.Override(-4f);
             EditorUtility.SetDirty(colorAdjustments);
 
             EditorUtility.SetDirty(profile);

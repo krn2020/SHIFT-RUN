@@ -101,32 +101,32 @@ namespace ShiftRun.EditorTools
             var m = new BuilderMaterials { Art = art };
 
             // ------------------------------------------------ Reality
-            m.RealityConcrete = Lit("M_RealityConcrete", Color.Lerp(realityDeep, realitySlate, 0.45f), 0.1f, 0.62f, Color.black, 0f);
+            m.RealityConcrete = Lit("M_RealityConcrete", Color.Lerp(realityDeep, realitySlate, 0.72f), 0.08f, 0.58f, Color.black, 0f);
             m.RealitySteel = Lit("M_RealitySteel", Color.Lerp(realitySlate, realityStone, 0.35f), 0.55f, 0.6f, Color.black, 0f);
             m.RealityDark = Lit("M_RealityDark", Color.Lerp(realityDeep, Color.black, 0.12f), 0.2f, 0.42f, Color.black, 0f);
             m.RealityMid = Lit("M_RealityMid", Color.Lerp(realityDeep, realitySlate, 0.65f), 0.28f, 0.48f, Color.black, 0f);
             m.RealityLight = Lit("M_RealityLight", Color.Lerp(realitySlate, realityStone, 0.55f), 0.2f, 0.52f, Color.black, 0f);
-            m.RealityWet = Lit("M_RealityWet", Color.Lerp(realityDeep, realitySlate, 0.3f), 0.35f, 0.93f, Color.black, 0f);
-            m.RealityLine = Lit("M_RealityLine", Color.Lerp(realitySlate, realityTeal, 0.5f) * 0.85f, 0.1f, 0.55f, realityTeal, 0.55f);
+            m.RealityWet = Lit("M_RealityWet", Color.Lerp(realitySlate, realityStone, 0.24f), 0.42f, 0.82f, Color.black, 0f);
+            m.RealityLine = Lit("M_RealityLine", Color.Lerp(realitySlate, realityAmber, 0.24f), 0.12f, 0.62f, Color.Lerp(realityAmber, realityTeal, 0.22f), 0.32f);
             m.WindowWarm = Lit("M_WindowWarm", realityDeep * 0.6f, 0.05f, 0.4f, realityAmber, 1.15f);
             m.WindowCool = Lit("M_WindowCool", realityDeep * 0.6f, 0.05f, 0.45f, realityTeal, 1f);
-            m.NeonTeal = Lit("M_NeonTeal", Color.Lerp(realityDeep, realityTeal, 0.25f) * 0.7f, 0.05f, 0.4f, realityTeal, 1.4f);
-            m.NeonAmber = Lit("M_NeonAmber", Color.Lerp(realityDeep, realityAmber, 0.25f) * 0.7f, 0.05f, 0.4f, realityAmber, 1.4f);
+            m.NeonTeal = Lit("M_NeonTeal", Color.Lerp(realityDeep, realityTeal, 0.25f) * 0.7f, 0.05f, 0.4f, realityTeal, 0.95f);
+            m.NeonAmber = Lit("M_NeonAmber", Color.Lerp(realityDeep, realityAmber, 0.25f) * 0.7f, 0.05f, 0.4f, realityAmber, 1.05f);
             m.NeonCoral = Lit("M_NeonCoral", Color.Lerp(realityDeep, hazardOrange, 0.25f) * 0.7f, 0.05f, 0.4f, hazardOrange, 1.35f);
 
             // ------------------------------------------------ Echo
             m.EchoStone = Lit("M_EchoStone", Color.Lerp(echoVoid, echoMauve, 0.4f), 0.15f, 0.5f, Color.black, 0f);
             m.EchoMauve = Lit("M_EchoMauve", Color.Lerp(echoMauve, echoLilac, 0.25f), 0.25f, 0.55f, Color.black, 0f);
-            m.EchoLilac = Lit("M_EchoLilac", echoLilac, 0.45f, 0.62f, echoLilac, 0.4f);
-            m.EchoCyan = Lit("M_EchoCyan", Color.Lerp(echoVoid, echoCyan, 0.3f) * 0.7f, 0.05f, 0.45f, echoCyan, 1.45f);
-            m.EchoGold = Lit("M_EchoGold", Color.Lerp(echoVoid, echoGold, 0.3f) * 0.7f, 0.05f, 0.45f, echoGold, 1.3f);
-            m.EchoViolet = Lit("M_EchoViolet", Color.Lerp(echoVoid, echoLilac, 0.4f) * 0.7f, 0.05f, 0.4f, Color.Lerp(echoLilac, echoCyan, 0.15f), 1.4f);
+            m.EchoLilac = Lit("M_EchoLilac", echoLilac, 0.45f, 0.62f, echoLilac, 0.18f);
+            m.EchoCyan = Lit("M_EchoCyan", Color.Lerp(echoVoid, echoCyan, 0.3f) * 0.7f, 0.05f, 0.45f, echoCyan, 1.12f);
+            m.EchoGold = Lit("M_EchoGold", Color.Lerp(echoVoid, echoGold, 0.3f) * 0.7f, 0.05f, 0.45f, echoGold, 0.95f);
+            m.EchoViolet = Lit("M_EchoViolet", Color.Lerp(echoVoid, echoLilac, 0.18f) * 0.7f, 0.05f, 0.4f, Color.Lerp(echoLilac, echoCyan, 0.15f), 1.4f);
 
             // ------------------------------------------------ Hazards
             m.HazardDark = Lit("M_HazardDark", new Color(0.15f, 0.125f, 0.125f, 1f), 0.35f, 0.45f, Color.black, 0f);
-            m.HazardOrange = Lit("M_HazardOrange", Color.Lerp(hazardOrange, Color.black, 0.6f), 0.1f, 0.42f, hazardOrange, 1.55f);
-            m.HazardAmber = Lit("M_HazardAmber", Color.Lerp(hazardAmber, Color.black, 0.6f), 0.1f, 0.42f, hazardAmber, 1.6f);
-            m.HazardRed = Lit("M_HazardRed", Color.Lerp(hazardRed, Color.black, 0.6f), 0.1f, 0.42f, hazardRed, 1.55f);
+            m.HazardOrange = Lit("M_HazardOrange", Color.Lerp(hazardOrange, Color.black, 0.6f), 0.1f, 0.42f, hazardOrange, 1.12f);
+            m.HazardAmber = Lit("M_HazardAmber", Color.Lerp(hazardAmber, Color.black, 0.6f), 0.1f, 0.42f, hazardAmber, 1.12f);
+            m.HazardRed = Lit("M_HazardRed", Color.Lerp(hazardRed, Color.black, 0.6f), 0.1f, 0.42f, hazardRed, 1.05f);
             m.BlockerBody = Lit("M_BlockerBody", new Color(0.21f, 0.22f, 0.25f, 1f), 0.5f, 0.5f, Color.black, 0f);
             m.HazardStripe = Lit("M_HazardStripe", Color.Lerp(hazardAmber, Color.black, 0.35f), 0.12f, 0.36f, hazardAmber, 0.65f);
 
@@ -134,25 +134,25 @@ namespace ShiftRun.EditorTools
             m.BarrierReality = Lit("M_BarrierReality", Color.Lerp(realityDeep, realityTeal, 0.3f) * 0.8f, 0.1f, 0.42f, realityTeal, 0.55f);
             m.BarrierRealityCore = Lit("M_BarrierRealityCore", Color.Lerp(realityDeep, hazardAmber, 0.3f) * 0.8f, 0.05f, 0.4f, hazardAmber, 1.05f);
             m.BarrierEcho = Lit("M_BarrierEcho", Color.Lerp(echoVoid, echoLilac, 0.35f) * 0.8f, 0.1f, 0.45f, Color.Lerp(echoLilac, echoCyan, 0.22f), 0.55f);
-            m.BarrierEchoCore = Lit("M_BarrierEchoCore", Color.Lerp(echoVoid, echoCyan, 0.3f) * 0.8f, 0.05f, 0.42f, echoCyan, 1.05f);
+            m.BarrierEchoCore = Lit("M_BarrierEchoCore", Color.Lerp(echoVoid, echoCyan, 0.3f) * 0.8f, 0.05f, 0.42f, echoCyan, 0.9f);
             m.GhostFrame = Lit("M_GhostFrame", Color.Lerp(realityDeep, echoVoid, 0.55f), 0.2f, 0.4f, echoLilac, 0.6f);
-            m.TrailPlatform = Lit("M_TrailPlatform", Color.Lerp(realityDeep, echoCyan, 0.25f) * 0.75f, 0.15f, 0.55f, echoCyan, 1f);
-            m.TrailCore = Lit("M_TrailCore", Color.Lerp(echoVoid, echoGold, 0.25f) * 0.75f, 0.1f, 0.5f, echoGold, 1.2f);
+            m.TrailPlatform = Lit("M_TrailPlatform", Color.Lerp(realityDeep, echoCyan, 0.25f) * 0.75f, 0.15f, 0.55f, echoCyan, 0.85f);
+            m.TrailCore = Lit("M_TrailCore", Color.Lerp(echoVoid, echoGold, 0.25f) * 0.75f, 0.1f, 0.5f, echoGold, 0.9f);
             m.TelegraphWarm = Lit("M_TelegraphWarm", Color.Lerp(hazardAmber, Color.black, 0.6f), 0.05f, 0.38f, hazardAmber, 0.9f);
             m.TelegraphCool = Lit("M_TelegraphCool", Color.Lerp(echoCyan, Color.black, 0.6f), 0.05f, 0.38f, echoCyan, 0.9f);
-            m.GateGlow = Lit("M_GateGlow", Color.Lerp(echoVoid, echoGold, 0.25f) * 0.75f, 0.08f, 0.45f, echoGold, 1.2f);
-            m.GateCool = Lit("M_GateCool", Color.Lerp(echoVoid, echoCyan, 0.28f) * 0.75f, 0.08f, 0.45f, echoCyan, 1.3f);
+            m.GateGlow = Lit("M_GateGlow", Color.Lerp(echoVoid, echoGold, 0.25f) * 0.75f, 0.08f, 0.45f, echoGold, 0.9f);
+            m.GateCool = Lit("M_GateCool", Color.Lerp(echoVoid, echoCyan, 0.28f) * 0.75f, 0.08f, 0.45f, echoCyan, 1.0f);
             m.RiftDeep = Lit("M_RiftDeep", Color.Lerp(echoVoid, Color.black, 0.2f), 0.05f, 0.35f, Color.Lerp(echoMauve, echoCyan, 0.3f), 0.7f);
 
             // ------------------------------------------------ Props & runner
-            m.Shard = Lit("M_Shard", Color.Lerp(gold, Color.black, 0.45f), 0.2f, 0.74f, gold, 1.5f);
-            m.ShardCore = Lit("M_ShardCore", Color.Lerp(gold, Color.white, 0.45f), 0.05f, 0.82f, Color.Lerp(gold, Color.white, 0.45f), 2f);
+            m.Shard = Lit("M_Shard", Color.Lerp(gold, Color.black, 0.45f), 0.2f, 0.74f, gold, 1.2f);
+            m.ShardCore = Lit("M_ShardCore", Color.Lerp(gold, Color.white, 0.45f), 0.05f, 0.82f, Color.Lerp(gold, Color.white, 0.45f), 1.55f);
             m.PlayerSuit = Lit("M_PlayerSuit", Color.Lerp(art.PlayerSuit, realitySlate, 0.25f), 0.05f, 0.36f, Color.black, 0f);
             m.PlayerFabric = Lit("M_PlayerFabric", art.PlayerFabric, 0.0f, 0.3f, art.PlayerFabric, 0.5f);
             m.PlayerLimb = Lit("M_PlayerLimb", new Color(0.09f, 0.115f, 0.14f, 1f), 0.1f, 0.42f, Color.black, 0f);
             m.PlayerArmor = Lit("M_PlayerArmor", Color.Lerp(realitySlate, realityStone, 0.3f), 0.6f, 0.6f, Color.black, 0f);
             m.PlayerAccent = Lit("M_PlayerAccent", Color.Lerp(art.PlayerFabric, Color.black, 0.55f), 0.05f, 0.42f, art.PlayerFabric, 1.3f);
-            m.PlayerVisor = Lit("M_PlayerVisor", Color.Lerp(art.PlayerGlow, Color.black, 0.65f), 0.1f, 0.55f, art.PlayerGlow, 1.7f);
+            m.PlayerVisor = Lit("M_PlayerVisor", Color.Lerp(art.PlayerGlow, Color.black, 0.65f), 0.1f, 0.55f, art.PlayerGlow, 1.4f);
             m.DroneBody = Lit("M_DroneBody", Color.Lerp(realitySlate, echoVoid, 0.4f) * 0.85f, 0.55f, 0.6f, Color.black, 0f);
             m.DroneGlow = Lit("M_DroneGlow", Color.Lerp(hazardOrange, Color.black, 0.55f), 0.05f, 0.45f, hazardOrange, 1.4f);
             m.RailMetal = Lit("M_RailMetal", Color.Lerp(realityStone, realitySlate, 0.25f), 0.8f, 0.7f, Color.black, 0f);

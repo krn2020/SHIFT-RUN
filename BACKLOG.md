@@ -124,3 +124,19 @@ SR-001 → SR-002 → SR-003 → SR-010 → SR-013 → SR-011 → SR-012 → SR-
 3. **SR-052/SR-053:** пройти Prototype Run до `FinishLine` целиком вручную, проверить достижимость маршрутов без gyro и с gyro, при необходимости подстроить расстановку препятствий.
 4. **SR-013/UI:** визуальный проход UI/safe area на устройстве; при желании — короткое видео SHIFT-перехода из реального рендера.
 5. Перед релизом: решить вопрос стандартного Android-разрешения `INTERNET`, добавляемого Unity по умолчанию (сетевых SDK/кода в проекте нет), и заменить debug-подпись на собственную вне репозитория.
+
+
+## EPIC 9 — Sprint Review 03: split-world composition & gameplay readability (2026-12-26)
+
+- [ ] **SR-090 [P0] Asymmetric world composition.** Reality metro/city on the LEFT; Echo citadel, portals and floating stone route on the RIGHT; central running deck clear. Editor Builder source changed; Unity render verification NOT RUN.
+- [ ] **SR-091 [P0] Tactile track and contrast.** Medium-value steel deck, subtle panel seams, restrained lane guides, reduced global bloom/saturation. Source changed; visual tuning on Android NOT RUN.
+- [ ] **SR-092 [P0] Obstacle identity.** Replace the floating block look of OscillatingBarrier with a pivoted mechanical sweep arm. Other hazard silhouettes remain based on existing prefabs and need in-game review.
+- [ ] **SR-093 [P1] Look-dev capture and visual review.** Rebuild all assets with ProjectBuilder.BuildAll; capture Reality/Echo/gameplay/ArtPreview frames; compare at 360x640 and full portrait resolution. NOT RUN in this environment.
+- [ ] **SR-094 [P1] Regression and Android check.** Run EditMode/PlayMode suites, build APK, install and test input/SHIFT/obstacle readability/FPS. NOT RUN in this environment.
+
+### Sprint Review 03 implementation notes
+- Reality city generation is intentionally one-sided (screen LEFT) and includes a parallel metro line, a train carriage and an unbranded billboard.
+- Echo scenery includes one floating citadel, two segmented portals, a stepped decorative route and a jagged boundary seam on the RIGHT.
+- New Echo scenic pieces are decorative only. They do not add gameplay colliders or bypass the authored Echo Trail in S05/S07.
+- This branch changes Editor Builder source. Run the existing Build All/ProjectBuilder.BuildAll workflow in Unity to regenerate materials, segment prefabs, scenes and previews before judging the visuals.
+- Unity Editor, C# compilation, test execution, GPU capture and Android build were not available during this GitHub-only edit. Do not mark these checks PASS until performed.

@@ -540,9 +540,17 @@ namespace ShiftRun.EditorTools
                     new Vector3(0f, -0.25f, center), new Vector3(TrackWidth, 0.5f, len), _materials.RealityConcrete);
 
                 // Layered deck plates and lane seams (visual only, ~1 cm above the collider top).
-                Visual("DeckPlateL" + tag, Geometry, new Vector3(-2f, 0.006f, center), new Vector3(1.9f, 0.02f, len - 0.2f), _materials.RealityDark);
+                Visual("DeckPlateL" + tag, Geometry, new Vector3(-2f, 0.006f, center), new Vector3(1.9f, 0.02f, len - 0.2f), _materials.RealityMid);
                 Visual("DeckPlateC" + tag, Geometry, new Vector3(0f, 0.006f, center), new Vector3(1.9f, 0.02f, len - 0.2f), _materials.RealityWet);
                 Visual("DeckPlateR" + tag, Geometry, new Vector3(2f, 0.006f, center), new Vector3(1.9f, 0.02f, len - 0.2f), _materials.RealityMid);
+
+                int panelIndex = 0;
+                for (float seamZ = zStart + 5f; seamZ < zEnd - 1f; seamZ += 8f)
+                {
+                    Visual("DeckPanelSeam" + tag + panelIndex, Geometry, new Vector3(0f, 0.019f, seamZ),
+                        new Vector3(7.0f, 0.018f, 0.035f), _materials.RealitySteel);
+                    panelIndex++;
+                }
                 Visual("LaneLineL" + tag, Geometry, new Vector3(-1f, 0.02f, center), new Vector3(0.07f, 0.03f, len - 0.4f), _materials.RealityLine);
                 Visual("LaneLineR" + tag, Geometry, new Vector3(1f, 0.02f, center), new Vector3(0.07f, 0.03f, len - 0.4f), _materials.RealityLine);
                 Visual("DeckInlayL" + tag, Geometry, new Vector3(-3.08f, 0.018f, center), new Vector3(0.1f, 0.025f, len - 0.5f), _materials.RealitySteel);
@@ -609,56 +617,131 @@ namespace ShiftRun.EditorTools
 
             private void BuildRealityCity(System.Random rng)
             {
+                // LEFT side: dense industrial Reality city. The RIGHT side is reserved for Echo scenery.
                 Transform root = BackdropRoot;
+                const int side = -1;
+
+                float z = -4f + Next(rng, 0f, 4f);
+                while (z < _length + 4f)
+                {
+                    float depth = Next(rng, 7f, 11f);
+                    float width = Next(rng, 4.2f, 6.6f);
+                    float height = Next(rng, 7f, 16f);
+                    float innerX = Next(rng, 7.8f, 9.4f);
+                    BuildNearTower(root, rng, side, innerX, width, depth, height, z);
+                    z += depth + Next(rng, 2.2f, 4.6f);
+                }
+
+                z = -8f + Next(rng, 0f, 6f);
+                while (z < _length + 6f)
+                {
+                    float depth = Next(rng, 10f, 14f);
+                    float width = Next(rng, 6f, 9.5f);
+                    float height = Next(rng, 16f, 30f);
+                    float innerX = Next(rng, 14f, 18f);
+                    BuildMidTower(root, rng, side, innerX, width, depth, height, z);
+                    z += depth + Next(rng, 6f, 11f);
+                }
+
+                z = -10f + Next(rng, 0f, 8f);
+                while (z < _length + 8f)
+                {
+                    float depth = Next(rng, 12f, 18f);
+                    float width = Next(rng, 9f, 14f);
+                    float height = Next(rng, 26f, 46f);
+                    float innerX = Next(rng, 24f, 32f);
+                    BuildFarTower(root, rng, side, innerX, width, depth, height, z);
+                    z += depth + Next(rng, 14f, 24f);
+                }
+
+                int skylineCount = Mathf.CeilToInt(_length / 52f) + 1;
+                for (int i = 0; i < skylineCount; i++)
+                {
+                    float sz = -6f + (i + 0.5f) * (_length + 12f) / skylineCount + Next(rng, -4f, 4f);
+                    float height = Next(rng, 34f, 58f);
+                    float sx = -Next(rng, 42f, 56f);
+                    Visual("SkylineSlab", root, new Vector3(sx, height * 0.5f - 8f, sz),
+                        new Vector3(Next(rng, 10f, 16f), height, Next(rng, 12f, 20f)), _materials.RealityDark);
+                    Visual("SkylineCrown", root, new Vector3(sx, height - 8f, sz),
+                        new Vector3(0.5f, Next(rng, 2f, 5f), 0.5f), _materials.RealitySteel);
+                }
+
+                BuildMetroLineAndTrain(root);
+            }
+
+            private void BuildMetroLineAndTrain(Transform parent)
+            {
+                // Parallel elevated metro line stays outside the three-lane gameplay corridor.
+                const float trainX = -7.65f;
+                const float railOffset = 0.82f;
+
+                for (float z = 0f; z < _length; z += 3f)
+                {
+                    Visual("MetroSleeper", parent, new Vector3(trainX, -0.12f, z),
+                        new Vector3(2.55f, 0.18f, 0.48f), _materials.RealityDark);
+                }
+
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    // Near row: detailed facades framing the track.
-                    float z = -4f + Next(rng, 0f, 4f);
-                    while (z < _length + 4f)
-                    {
-                        float depth = Next(rng, 7f, 11f);
-                        float width = Next(rng, 4.2f, 6.6f);
-                        float height = Next(rng, 7f, 16f);
-                        float innerX = Next(rng, 7.8f, 9.4f);
-                        BuildNearTower(root, rng, side, innerX, width, depth, height, z);
-                        z += depth + Next(rng, 2.2f, 4.6f);
-                    }
-
-                    // Mid row: taller towers with big window bands and neon spines.
-                    z = -8f + Next(rng, 0f, 6f);
-                    while (z < _length + 6f)
-                    {
-                        float depth = Next(rng, 10f, 14f);
-                        float width = Next(rng, 6f, 9.5f);
-                        float height = Next(rng, 16f, 30f);
-                        float innerX = Next(rng, 14f, 18f);
-                        BuildMidTower(root, rng, side, innerX, width, depth, height, z);
-                        z += depth + Next(rng, 6f, 11f);
-                    }
-
-                    // Far row: huge silhouettes disappearing in fog.
-                    z = -10f + Next(rng, 0f, 8f);
-                    while (z < _length + 8f)
-                    {
-                        float depth = Next(rng, 12f, 18f);
-                        float width = Next(rng, 9f, 14f);
-                        float height = Next(rng, 26f, 46f);
-                        float innerX = Next(rng, 24f, 32f);
-                        BuildFarTower(root, rng, side, innerX, width, depth, height, z);
-                        z += depth + Next(rng, 14f, 24f);
-                    }
-
-                    // Horizon skyline slabs.
-                    int skylineCount = Mathf.CeilToInt(_length / 52f) + 1;
-                    for (int i = 0; i < skylineCount; i++)
-                    {
-                        float sz = -6f + (i + 0.5f) * (_length + 12f) / skylineCount + Next(rng, -4f, 4f);
-                        float height = Next(rng, 34f, 58f);
-                        float sx = side * Next(rng, 42f, 56f);
-                        Visual("SkylineSlab", root, new Vector3(sx, height * 0.5f - 8f, sz), new Vector3(Next(rng, 10f, 16f), height, Next(rng, 12f, 20f)), _materials.RealityDark);
-                        Visual("SkylineCrown", root, new Vector3(sx, height - 8f, sz), new Vector3(0.5f, Next(rng, 2f, 5f), 0.5f), _materials.NeonTeal);
-                    }
+                    float railX = trainX + side * railOffset;
+                    Visual("MetroRail", parent, new Vector3(railX, 0.12f, _length * 0.5f),
+                        new Vector3(0.16f, 0.22f, _length), _materials.RealitySteel);
+                    Visual("MetroRailInner", parent, new Vector3(railX, 0.25f, _length * 0.5f),
+                        new Vector3(0.06f, 0.05f, _length), _materials.RealityStone);
                 }
+
+                float trainZ = Mathf.Clamp(_length * 0.34f, 18f, _length - 12f);
+                Transform train = BuilderUtil.CreateChild("MetroTrain", parent, new Vector3(trainX, 0f, trainZ)).transform;
+                Visual("TrainUndercarriage", train, new Vector3(0f, 0.5f, 0f),
+                    new Vector3(2.25f, 0.55f, 14.2f), _materials.RealityDark, null, true);
+                Visual("TrainBody", train, new Vector3(0f, 1.72f, 0f),
+                    new Vector3(2.48f, 2.35f, 15f), _materials.RealityMid, null, true);
+                Visual("TrainRoof", train, new Vector3(0f, 2.95f, 0f),
+                    new Vector3(2.28f, 0.24f, 14.6f), _materials.RealitySteel);
+                Visual("TrainLowerBelt", train, new Vector3(0f, 0.84f, 0f),
+                    new Vector3(2.52f, 0.2f, 14.6f), _materials.RealityDark);
+                Visual("TrainSideStripe", train, new Vector3(1.252f, 1.03f, 0f),
+                    new Vector3(0.035f, 0.11f, 14.2f), _materials.NeonAmber);
+                Visual("TrainSideStripeBack", train, new Vector3(-1.252f, 1.03f, 0f),
+                    new Vector3(0.035f, 0.11f, 14.2f), _materials.NeonAmber);
+
+                for (int i = 0; i < 6; i++)
+                {
+                    float wz = -5.6f + i * 2.24f;
+                    Visual("TrainSideWindow", train, new Vector3(1.253f, 2.02f, wz),
+                        new Vector3(0.035f, 0.78f, 1.58f), i % 3 == 0 ? _materials.WindowWarm : _materials.WindowCool);
+                    Visual("TrainWindowFrame", train, new Vector3(1.278f, 2.02f, wz),
+                        new Vector3(0.045f, 0.9f, 1.72f), _materials.RealityDark);
+                    Visual("TrainDoor", train, new Vector3(1.26f, 1.78f, wz + 0.82f),
+                        new Vector3(0.04f, 1.48f, 0.12f), _materials.RealitySteel);
+                }
+
+                Visual("TrainRearPanel", train, new Vector3(0f, 1.82f, -7.53f),
+                    new Vector3(1.72f, 1.5f, 0.06f), _materials.RealitySteel);
+                Visual("TrainRearGlass", train, new Vector3(0f, 2.18f, -7.57f),
+                    new Vector3(1.24f, 0.72f, 0.04f), _materials.WindowCool);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Visual("TrainRearLamp", train, new Vector3(side * 0.88f, 1.03f, -7.58f),
+                        new Vector3(0.2f, 0.28f, 0.05f), _materials.NeonCoral);
+                    Visual("TrainWheel", train, new Vector3(side * 0.9f, 0.48f, -4.6f),
+                        new Vector3(0.48f, 0.48f, 0.25f), _materials.RealityDark);
+                    Visual("TrainWheelFront", train, new Vector3(side * 0.9f, 0.48f, 4.6f),
+                        new Vector3(0.48f, 0.48f, 0.25f), _materials.RealityDark);
+                }
+
+                // A large unbranded billboard creates a memorable Reality landmark.
+                float signZ = Mathf.Clamp(_length * 0.58f, 30f, _length - 10f);
+                Visual("CityBillboardFrame", parent, new Vector3(-6.05f, 8.4f, signZ),
+                    new Vector3(0.42f, 7.8f, 10.5f), _materials.RealityDark, null, true);
+                Visual("CityBillboardFace", parent, new Vector3(-5.81f, 8.4f, signZ),
+                    new Vector3(0.08f, 7.15f, 9.8f), _materials.NeonCoral);
+                Visual("CityBillboardInset", parent, new Vector3(-5.74f, 8.4f, signZ),
+                    new Vector3(0.04f, 6.5f, 9.1f), _materials.RealityDark);
+                Visual("CityBillboardMarkA", parent, new Vector3(-5.70f, 7.3f, signZ - 2.2f),
+                    new Vector3(0.05f, 0.22f, 3.8f), _materials.NeonAmber);
+                Visual("CityBillboardMarkB", parent, new Vector3(-5.70f, 6.8f, signZ - 2.2f),
+                    new Vector3(0.05f, 0.12f, 2.4f), _materials.NeonTeal);
             }
 
             private void BuildNearTower(Transform root, System.Random rng, int side, float innerX, float width, float depth, float height, float zStart)
@@ -751,47 +834,41 @@ namespace ShiftRun.EditorTools
 
             private void BuildStreetFurniture(System.Random rng)
             {
+                // Lamps and service lines are confined to the Reality side.
+                const int side = -1;
                 float spacing = Mathf.Max(16f, _length / 7f);
                 int lampIndex = 0;
-                for (int side = -1; side <= 1; side += 2)
+                for (float z = 6f; z < _length - 3f; z += spacing)
                 {
-                    for (float z = 6f + (side > 0 ? spacing * 0.5f : 0f); z < _length - 3f; z += spacing)
-                    {
-                        string tag = (side < 0 ? "L" : "R") + (lampIndex++);
-                        Visual("LampPost" + tag, BackdropRoot, new Vector3(side * 4.55f, 2.1f, z), new Vector3(0.13f, 2.8f, 0.13f), _materials.RealitySteel);
-                        Visual("LampArm" + tag, BackdropRoot, new Vector3(side * 4.15f, 3.48f, z), new Vector3(0.86f, 0.08f, 0.1f), _materials.RealitySteel);
-                        Visual("LampHead" + tag, BackdropRoot, new Vector3(side * 3.86f, 3.42f, z), new Vector3(0.44f, 0.07f, 0.2f), _materials.NeonAmber);
-                        Visual("LampCone" + tag, BackdropRoot, new Vector3(side * 3.86f, 3.36f, z), new Vector3(0.28f, 0.04f, 0.12f), _materials.ShardCore);
-                    }
+                    string tag = "L" + (lampIndex++);
+                    Visual("LampPost" + tag, BackdropRoot, new Vector3(side * 4.55f, 2.1f, z), new Vector3(0.13f, 2.8f, 0.13f), _materials.RealitySteel);
+                    Visual("LampArm" + tag, BackdropRoot, new Vector3(side * 4.15f, 3.48f, z), new Vector3(0.86f, 0.08f, 0.1f), _materials.RealitySteel);
+                    Visual("LampHead" + tag, BackdropRoot, new Vector3(side * 3.86f, 3.42f, z), new Vector3(0.44f, 0.07f, 0.2f), _materials.NeonAmber);
                 }
 
-                // Overhead utility cables and lanterns between the city halves.
+                // Utility wires stay above the left metro line and do not cross the runner's sightline.
                 int cableCount = Mathf.Max(2, Mathf.RoundToInt(_length / 70f) + 1);
                 for (int i = 0; i < cableCount; i++)
                 {
-                    float cz = 18f + i * (_length - 26f) / Mathf.Max(1, cableCount - 1) + Next(rng, -6f, 6f);
-                    float high = Next(rng, 8.6f, 11.5f);
-                    float sag = Next(rng, 0.9f, 1.8f);
-                    Vector3 a = new Vector3(-16f, high, cz);
-                    Vector3 b = new Vector3(0f, high - sag, cz + Next(rng, -1.6f, 1.6f));
-                    Vector3 c = new Vector3(16f, high, cz);
-                    BuilderUtil.CreateBeam("OverheadCableA" + i, BackdropRoot, a, b, 0.07f, _materials.RealityDark);
-                    BuilderUtil.CreateBeam("OverheadCableB" + i, BackdropRoot, b, c, 0.07f, _materials.RealityDark);
-                    Visual("CableLantern" + i, BackdropRoot, b + new Vector3(0f, -0.42f, 0f), new Vector3(0.22f, 0.36f, 0.22f), _materials.NeonAmber);
+                    float cz = 18f + i * (_length - 26f) / Mathf.Max(1, cableCount - 1);
+                    float high = Next(rng, 9.2f, 12f);
+                    float sag = Next(rng, 0.8f, 1.3f);
+                    Vector3 a = new Vector3(-18f, high, cz);
+                    Vector3 b = new Vector3(-11.5f, high - sag, cz + Next(rng, -1.2f, 1.2f));
+                    Vector3 c = new Vector3(-5.3f, high, cz);
+                    BuilderUtil.CreateBeam("MetroCableA" + i, BackdropRoot, a, b, 0.055f, _materials.RealityDark, false, 0.3f);
+                    BuilderUtil.CreateBeam("MetroCableB" + i, BackdropRoot, b, c, 0.055f, _materials.RealityDark, false, 0.3f);
+                    Visual("MetroCableLamp" + i, BackdropRoot, b, new Vector3(0.18f, 0.26f, 0.18f), _materials.NeonAmber);
                 }
 
-                // High skybridges across the track.
-                int bridgeCount = _length >= 120f ? 2 : 1;
-                for (int i = 0; i < bridgeCount; i++)
-                {
-                    float bz = _length * (bridgeCount == 1 ? 0.55f : (0.32f + i * 0.4f)) + Next(rng, -5f, 5f);
-                    float by = Next(rng, 10.5f, 13.5f);
-                    Visual("SkyBridge" + i, BackdropRoot, new Vector3(0f, by, bz), new Vector3(34f, 0.7f, 2.4f), _materials.RealityMid);
-                    Visual("SkyBridgeDeck" + i, BackdropRoot, new Vector3(0f, by + 0.42f, bz), new Vector3(34f, 0.16f, 2.0f), _materials.RealityDark);
-                    Visual("SkyBridgeGlow" + i, BackdropRoot, new Vector3(0f, by - 0.38f, bz - 1.16f), new Vector3(32f, 0.08f, 0.08f), _materials.NeonAmber);
-                    Visual("SkyBridgeWindowA" + i, BackdropRoot, new Vector3(-6.5f, by + 0.58f, bz - 1.12f), new Vector3(5.2f, 0.34f, 0.08f), _materials.WindowWarm);
-                    Visual("SkyBridgeWindowB" + i, BackdropRoot, new Vector3(5.5f, by + 0.58f, bz - 1.12f), new Vector3(6.4f, 0.34f, 0.08f), _materials.WindowCool);
-                }
+                // A city service bridge is kept inside the left skyline, not stretched across gameplay.
+                float bridgeZ = _length * 0.72f;
+                Visual("CityServiceBridge", BackdropRoot, new Vector3(-12f, 12.2f, bridgeZ),
+                    new Vector3(15f, 0.62f, 2.2f), _materials.RealityMid);
+                Visual("CityServiceBridgeDeck", BackdropRoot, new Vector3(-12f, 12.58f, bridgeZ),
+                    new Vector3(14.6f, 0.12f, 1.9f), _materials.RealityDark);
+                Visual("CityServiceBridgeWindow", BackdropRoot, new Vector3(-4.52f, 12.62f, bridgeZ),
+                    new Vector3(0.06f, 0.28f, 10.8f), _materials.WindowWarm);
             }
 
             // ---------------------------------------------------------- Echo layer
@@ -806,35 +883,46 @@ namespace ShiftRun.EditorTools
 
             private void BuildEchoLayer(System.Random rng)
             {
+                // Persistent split-world scenery: Reality city left, Echo citadel and floating route right.
+                // Actual gameplay gates, barriers and Echo Trail retain their own dimension masks.
                 BuildRealityAds(rng);
-
                 var rngEcho = new System.Random(_seed * 31 + 7);
-                Transform isles = CreateDimensionGroup("EchoIsles", DimensionMask.Echo);
+
+                Transform isles = CreateDimensionGroup("EchoIsles", DimensionMask.Both);
                 AddEchoIsles(isles, rngEcho);
 
-                Transform arches = CreateDimensionGroup("EchoArches", DimensionMask.Echo);
-                AddEchoArch(arches, _length * 0.3f, 0);
-                AddEchoArch(arches, _length * 0.72f, 1);
+                Transform portals = CreateDimensionGroup("EchoPortals", DimensionMask.Both);
+                AddEchoPortal(portals, 9.2f, _length * 0.28f, 3.0f, "Near");
+                AddEchoPortal(portals, 11.0f, _length * 0.76f, 2.3f, "Far");
 
-                Transform ribbons = CreateDimensionGroup("EchoRibbons", DimensionMask.Echo);
+                Transform citadel = CreateDimensionGroup("EchoCitadel", DimensionMask.Both);
+                AddEchoCastle(citadel, _length * 0.57f);
+
+                Transform steppingRoute = CreateDimensionGroup("EchoSteppingRoute", DimensionMask.Both);
+                AddEchoSteppingRoute(steppingRoute);
+
+                Transform rift = CreateDimensionGroup("RiftSeam", DimensionMask.Both);
+                AddRiftSeam(rift);
+
+                Transform ribbons = CreateDimensionGroup("EchoRibbons", DimensionMask.Both);
                 AddEchoRibbons(ribbons, rngEcho);
 
-                Transform monoliths = CreateDimensionGroup("EchoMonoliths", DimensionMask.Echo);
+                Transform monoliths = CreateDimensionGroup("EchoMonoliths", DimensionMask.Both);
                 AddEchoMonoliths(monoliths, rngEcho);
 
-                Transform debris = CreateDimensionGroup("EchoDebris", DimensionMask.Echo);
+                Transform debris = CreateDimensionGroup("EchoDebris", DimensionMask.Both);
                 AddEchoDebris(debris, rngEcho);
             }
 
             private void BuildRealityAds(System.Random rng)
             {
                 Transform ads = CreateDimensionGroup("RealityAds", DimensionMask.Reality);
-                int count = Mathf.Max(2, Mathf.RoundToInt(_length / 45f) + 1);
+                int count = Mathf.Max(2, Mathf.RoundToInt(_length / 52f) + 1);
                 for (int i = 0; i < count; i++)
                 {
-                    int side = i % 2 == 0 ? -1 : 1;
+                    const int side = -1;
                     float z = 16f + i * (_length - 30f) / Mathf.Max(1, count - 1);
-                    float poleX = side * 4.62f;
+                    float poleX = side * 4.72f;
                     Material neon = Pick(rng, _materials.NeonAmber, _materials.NeonTeal, _materials.NeonCoral);
                     Visual("AdPole", ads, new Vector3(poleX, 2.6f, z), new Vector3(0.14f, 3.4f, 0.14f), _materials.RealitySteel);
                     Visual("AdBracket", ads, new Vector3(poleX + side * 0.38f, 4.25f, z), new Vector3(0.86f, 0.1f, 0.1f), _materials.RealitySteel);
@@ -847,39 +935,158 @@ namespace ShiftRun.EditorTools
 
             private void AddEchoIsles(Transform parent, System.Random rng)
             {
+                // Floating stone shelves are kept on the RIGHT side, leaving the gameplay corridor clear.
+                const int side = 1;
+                float z = 8f + Next(rng, 0f, 8f);
+                int index = 0;
+                while (z < _length - 8f)
+                {
+                    float width = Next(rng, 5f, 8.5f);
+                    float depth = Next(rng, 4.6f, 7.4f);
+                    float x = Next(rng, 9.0f, 13.0f);
+                    float y = Next(rng, 3.2f, 7.2f);
+                    float cz = z + depth * 0.5f;
+                    string tag = "R" + index;
+                    Visual("IsleSlab" + tag, parent, new Vector3(x, y, cz), new Vector3(width, 0.62f, depth), _materials.EchoStone);
+                    Visual("IsleTop" + tag, parent, new Vector3(x, y + 0.36f, cz), new Vector3(width * 0.82f, 0.14f, depth * 0.8f), _materials.EchoMauve);
+                    Visual("IsleUnderA" + tag, parent, new Vector3(x, y - 0.86f, cz), new Vector3(width * 0.72f, 1.1f, depth * 0.7f), _materials.EchoMauve);
+                    Visual("IsleUnderB" + tag, parent, new Vector3(x, y - 2.05f, cz), new Vector3(width * 0.42f, 1.3f, depth * 0.42f), _materials.EchoStone);
+                    Visual("IsleRim" + tag, parent, new Vector3(x - side * (width * 0.5f - 0.06f), y + 0.08f, cz),
+                        new Vector3(0.08f, 0.16f, depth * 0.86f), _materials.EchoCyan);
+                    Visual("IsleFrontRim" + tag, parent, new Vector3(x, y + 0.08f, cz - depth * 0.5f + 0.06f),
+                        new Vector3(width * 0.82f, 0.12f, 0.08f), _materials.EchoCyan);
+                    Visual("IsleRune" + tag, parent, new Vector3(x - side * (width * 0.5f + 0.03f), y - 0.2f, cz),
+                        new Vector3(0.06f, 0.38f, depth * 0.42f), _materials.EchoGold);
+
+                    float crystalX = x - side * width * 0.24f;
+                    float crystalH = Next(rng, 1.8f, 3.8f);
+                    float lean = Next(rng, -9f, 9f);
+                    Material crystal = rng.NextDouble() < 0.55 ? _materials.EchoLilac : _materials.EchoCyan;
+                    Visual("IsleCrystal" + tag, parent, new Vector3(crystalX, y + 0.5f + crystalH * 0.5f, cz + Next(rng, -1f, 1f)),
+                        new Vector3(Next(rng, 0.42f, 0.7f), crystalH, Next(rng, 0.42f, 0.7f)), crystal,
+                        Quaternion.Euler(Next(rng, -8f, 8f), Next(rng, 0f, 90f), lean));
+                    z += depth + Next(rng, 18f, 25f);
+                    index++;
+                }
+            }
+
+            private void AddEchoPortal(Transform parent, float centerX, float centerZ, float radius, string tag)
+            {
+                float centerY = 6.3f;
+                const int segments = 28;
+                for (int i = 0; i < segments; i++)
+                {
+                    float a0 = (i / (float)segments) * Mathf.PI * 2f;
+                    float a1 = ((i + 1) / (float)segments) * Mathf.PI * 2f;
+                    Vector3 p0 = new Vector3(centerX + Mathf.Cos(a0) * radius, centerY + Mathf.Sin(a0) * radius, centerZ);
+                    Vector3 p1 = new Vector3(centerX + Mathf.Cos(a1) * radius, centerY + Mathf.Sin(a1) * radius, centerZ);
+                    Material segmentMaterial = i % 4 == 0 ? _materials.EchoGold : _materials.EchoCyan;
+                    BuilderUtil.CreateBeam("PortalRim" + tag + i, parent, p0, p1, i % 4 == 0 ? 0.16f : 0.1f, segmentMaterial, false, 0.55f);
+                }
+
+                float innerRadius = radius * 0.78f;
+                for (int i = 0; i < segments; i++)
+                {
+                    float a0 = (i / (float)segments) * Mathf.PI * 2f;
+                    float a1 = ((i + 1) / (float)segments) * Mathf.PI * 2f;
+                    Vector3 p0 = new Vector3(centerX + Mathf.Cos(a0) * innerRadius, centerY + Mathf.Sin(a0) * innerRadius, centerZ - 0.08f);
+                    Vector3 p1 = new Vector3(centerX + Mathf.Cos(a1) * innerRadius, centerY + Mathf.Sin(a1) * innerRadius, centerZ - 0.08f);
+                    BuilderUtil.CreateBeam("PortalInner" + tag + i, parent, p0, p1, 0.045f, _materials.EchoLilac, false, 0.35f);
+                }
+
+                Visual("PortalVoid" + tag, parent, new Vector3(centerX, centerY, centerZ + 0.06f),
+                    new Vector3(radius * 1.52f, radius * 1.52f, 0.08f), _materials.RiftDeep);
+                Visual("PortalKeystone" + tag, parent, new Vector3(centerX, centerY + radius + 0.42f, centerZ - 0.12f),
+                    new Vector3(0.38f, 0.76f, 0.38f), _materials.EchoGold, Quaternion.Euler(0f, 45f, 45f));
+            }
+
+            private void AddEchoCastle(Transform parent, float centerZ)
+            {
+                // Distinct gothic citadel on a floating island: broad base, central keep, four towers and spires.
+                const float x = 12.2f;
+                const float baseY = 5.1f;
+                Visual("CitadelIslandBase", parent, new Vector3(x, baseY, centerZ), new Vector3(13.5f, 0.9f, 10.5f), _materials.EchoStone);
+                Visual("CitadelIslandUpper", parent, new Vector3(x, baseY + 0.53f, centerZ), new Vector3(11.7f, 0.2f, 9.2f), _materials.EchoMauve);
+                Visual("CitadelUndersideA", parent, new Vector3(x, baseY - 1.2f, centerZ), new Vector3(10.2f, 2.0f, 8.2f), _materials.EchoMauve);
+                Visual("CitadelUndersideB", parent, new Vector3(x, baseY - 2.7f, centerZ), new Vector3(6.5f, 1.4f, 5.8f), _materials.EchoStone);
+
+                Visual("CitadelKeep", parent, new Vector3(x, 8.15f, centerZ), new Vector3(4.4f, 5.8f, 4.4f), _materials.EchoStone, null, true);
+                Visual("CitadelKeepUpper", parent, new Vector3(x, 11.12f, centerZ), new Vector3(3.1f, 0.55f, 3.2f), _materials.EchoMauve);
+                Visual("CitadelKeepCrown", parent, new Vector3(x, 12.05f, centerZ), new Vector3(2.2f, 1.5f, 2.2f), _materials.EchoLilac);
+                Visual("CitadelKeepWindow", parent, new Vector3(x, 8.7f, centerZ - 2.23f), new Vector3(0.72f, 1.55f, 0.05f), _materials.EchoGold);
+                Visual("CitadelKeepDoor", parent, new Vector3(x, 6.45f, centerZ - 2.23f), new Vector3(1.05f, 1.9f, 0.05f), _materials.EchoVoid);
+
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    float z = 10f + Next(rng, 0f, 8f);
-                    int index = 0;
-                    while (z < _length - 8f)
+                    for (int fore = -1; fore <= 1; fore += 2)
                     {
-                        float width = Next(rng, 5f, 8.5f);
-                        float depth = Next(rng, 4.6f, 7.4f);
-                        float x = side * Next(rng, 8.8f, 12.6f);
-                        float y = Next(rng, 3.2f, 7.2f);
-                        float cz = z + depth * 0.5f;
-                        string tag = (side < 0 ? "L" : "R") + index;
-                        Visual("IsleSlab" + tag, parent, new Vector3(x, y, cz), new Vector3(width, 0.62f, depth), _materials.EchoStone);
-                        Visual("IsleTop" + tag, parent, new Vector3(x, y + 0.36f, cz), new Vector3(width * 0.82f, 0.14f, depth * 0.8f), _materials.EchoMauve);
-                        Visual("IsleUnderA" + tag, parent, new Vector3(x, y - 0.86f, cz), new Vector3(width * 0.72f, 1.1f, depth * 0.7f), _materials.EchoMauve);
-                        Visual("IsleUnderB" + tag, parent, new Vector3(x, y - 2.05f, cz), new Vector3(width * 0.42f, 1.3f, depth * 0.42f), _materials.EchoStone);
-                        Visual("IsleRim" + tag, parent, new Vector3(x - side * (width * 0.5f - 0.06f), y + 0.08f, cz), new Vector3(0.08f, 0.16f, depth * 0.86f), _materials.EchoCyan);
-                        Visual("IsleFrontRim" + tag, parent, new Vector3(x, y + 0.08f, cz - depth * 0.5f + 0.06f), new Vector3(width * 0.82f, 0.12f, 0.08f), _materials.EchoCyan);
-                        Visual("IsleRune" + tag, parent, new Vector3(x - side * (width * 0.5f + 0.03f), y - 0.2f, cz), new Vector3(0.06f, 0.38f, depth * 0.42f), _materials.EchoGold);
-
-                        // Crystal spire growing from the inner half of the island.
-                        float crystalX = x - side * width * 0.24f;
-                        float crystalH = Next(rng, 1.8f, 3.8f);
-                        float lean = Next(rng, -9f, 9f);
-                        Material crystal = rng.NextDouble() < 0.55 ? _materials.EchoLilac : _materials.EchoCyan;
-                        Visual("IsleCrystal" + tag, parent, new Vector3(crystalX, y + 0.5f + crystalH * 0.5f, cz + Next(rng, -1f, 1f)),
-                            new Vector3(Next(rng, 0.42f, 0.7f), crystalH, Next(rng, 0.42f, 0.7f)), crystal, Quaternion.Euler(Next(rng, -8f, 8f), Next(rng, 0f, 90f), lean));
-                        Visual("IsleCrystalTip" + tag, parent, new Vector3(crystalX, y + 0.6f + crystalH + 0.22f, cz + Next(rng, -1f, 1f)),
-                            new Vector3(0.22f, 0.22f, 0.22f), _materials.EchoGold, Quaternion.Euler(0f, 45f, 45f));
-
-                        z += depth + Next(rng, 20f, 30f);
-                        index++;
+                        float tx = x + side * 4.45f;
+                        float tz = centerZ + fore * 3.0f;
+                        Visual("CitadelTowerBase", parent, new Vector3(tx, 6.1f, tz), new Vector3(1.75f, 1.1f, 1.75f), _materials.EchoMauve);
+                        Visual("CitadelTowerShaft", parent, new Vector3(tx, 8.2f, tz), new Vector3(1.08f, 3.6f, 1.08f), _materials.EchoStone);
+                        Visual("CitadelTowerBand", parent, new Vector3(tx, 9.95f, tz), new Vector3(1.35f, 0.22f, 1.35f), _materials.EchoGold);
+                        BuilderUtil.CreateVisual(PrimitiveType.Cone, "CitadelTowerSpire", parent,
+                            new Vector3(tx, 11.1f, tz), new Vector3(1.28f, 2.2f, 1.28f), _materials.EchoLilac);
+                        Visual("CitadelTowerSlit", parent, new Vector3(tx, 8.3f, tz - 0.56f),
+                            new Vector3(0.24f, 0.9f, 0.04f), _materials.EchoGold);
                     }
+                }
+
+                for (int i = 0; i < 4; i++)
+                {
+                    float sx = x + (i - 1.5f) * 2.2f;
+                    float sy = 12.2f + (i % 2) * 1.2f;
+                    BuilderUtil.CreateVisual(PrimitiveType.Cone, "CitadelNeedle" + i, parent,
+                        new Vector3(sx, sy, centerZ + 0.2f), new Vector3(0.44f, 3.8f + (i % 2), 0.44f), _materials.EchoGold);
+                }
+
+                Visual("CitadelFrontWall", parent, new Vector3(x, 6.5f, centerZ - 4.4f), new Vector3(9.8f, 1.9f, 0.7f), _materials.EchoMauve);
+                for (int i = -4; i <= 4; i++)
+                {
+                    Visual("CitadelMerlon", parent, new Vector3(x + i * 1.08f, 7.52f, centerZ - 4.4f),
+                        new Vector3(0.42f, 0.48f, 0.5f), _materials.EchoStone);
+                }
+            }
+
+            private void AddEchoSteppingRoute(Transform parent)
+            {
+                // Scenic route only: gameplay Echo Trail remains authored in S05/S07 with its own colliders.
+                for (int i = 0; i < 7; i++)
+                {
+                    float x = 6.4f + (i % 2 == 0 ? 0.25f : 1.2f);
+                    float y = 1.9f + (i % 3) * 0.48f;
+                    float z = 10f + i * Mathf.Max(8.0f, (_length - 20f) / 7f);
+                    float yaw = (i % 2 == 0 ? -8f : 8f);
+                    Visual("EchoStepUnderside" + i, parent, new Vector3(x, y - 0.4f, z),
+                        new Vector3(3.25f, 0.65f, 4.1f), _materials.EchoStone, Quaternion.Euler(0f, yaw, 0f));
+                    Visual("EchoStepTop" + i, parent, new Vector3(x, y, z),
+                        new Vector3(3.0f, 0.18f, 3.85f), _materials.EchoCyan, Quaternion.Euler(0f, yaw, 0f));
+                    Visual("EchoStepFront" + i, parent, new Vector3(x, y + 0.1f, z - 1.9f),
+                        new Vector3(2.65f, 0.1f, 0.08f), _materials.EchoGold);
+                    Visual("EchoStepBeacon" + i, parent, new Vector3(x + 1.18f, y + 0.38f, z),
+                        new Vector3(0.18f, 0.46f, 0.18f), _materials.EchoGold, Quaternion.Euler(0f, 45f, 45f));
+                }
+            }
+
+            private void AddRiftSeam(Transform parent)
+            {
+                // Broken vertical seam marks the border of the two realities beyond the outer curb.
+                int count = Mathf.Max(4, Mathf.RoundToInt(_length / 17f));
+                Vector3 previous = new Vector3(4.9f, 0.8f, 0f);
+                for (int i = 0; i < count; i++)
+                {
+                    float z = (i + 0.5f) * _length / count;
+                    Vector3 next = new Vector3(4.65f + Mathf.Sin(i * 1.7f) * 0.45f,
+                        8.4f + Mathf.Sin(i * 0.9f) * 1.8f, z);
+                    BuilderUtil.CreateBeam("RiftSeamOuter" + i, parent, previous, next, 0.13f, _materials.EchoCyan, false, 0.45f);
+                    BuilderUtil.CreateBeam("RiftSeamCore" + i, parent, previous + new Vector3(-0.04f, 0.02f, 0f),
+                        next + new Vector3(-0.04f, 0.02f, 0f), 0.045f, _materials.EchoGold, false, 0.25f);
+                    if (i % 2 == 0)
+                    {
+                        Visual("RiftShard" + i, parent, next + new Vector3(0.35f, 0.7f, 0.8f),
+                            new Vector3(0.35f, 1.1f, 0.35f), _materials.EchoLilac, Quaternion.Euler(0f, 45f, 14f));
+                    }
+                    previous = next;
                 }
             }
 
@@ -910,62 +1117,61 @@ namespace ShiftRun.EditorTools
 
             private void AddEchoRibbons(Transform parent, System.Random rng)
             {
-                for (int side = -1; side <= 1; side += 2)
+                // Energy filaments stay above the Echo-side skyline, not across the runner's road.
+                int segments = 4;
+                float segLength = _length / segments;
+                for (int i = 0; i < segments; i++)
                 {
-                    int segments = 4;
-                    float segLength = _length / segments;
-                    for (int i = 0; i < segments; i++)
-                    {
-                        string tag = (side < 0 ? "L" : "R") + i;
-                        float z0 = i * segLength + 4f;
-                        float z1 = (i + 1) * segLength - 4f;
-                        float x = side * Next(rng, 10.4f, 12.2f);
-                        float y0 = Next(rng, 7.2f, 9.6f);
-                        float y1 = Next(rng, 7.2f, 9.6f);
-                        Material ribbon = i % 2 == 0 ? _materials.EchoCyan : _materials.EchoGold;
-                        BuilderUtil.CreateBeam("EchoRibbon" + tag, parent, new Vector3(x, y0, z0), new Vector3(x + side * Next(rng, -0.8f, 0.8f), y1, z1), 0.1f, ribbon, false, 0.6f);
-                        Visual("RibbonNode" + tag, parent, new Vector3(x, y0, z0), new Vector3(0.3f, 0.3f, 0.3f), _materials.EchoGold, Quaternion.Euler(0f, 45f, 45f));
-                        if (i % 2 == 1)
-                        {
-                            Visual("RibbonEchoBridge" + tag, parent, new Vector3(side * 14.4f, y0 - 0.4f, (z0 + z1) * 0.5f), new Vector3(7.8f, 0.1f, 0.24f), _materials.EchoLilac, Quaternion.Euler(0f, side * 14f, 0f));
-                        }
-                    }
+                    string tag = "R" + i;
+                    float z0 = i * segLength + 4f;
+                    float z1 = (i + 1) * segLength - 4f;
+                    float x = Next(rng, 9.8f, 12.2f);
+                    float y0 = Next(rng, 7.2f, 9.6f);
+                    float y1 = Next(rng, 7.2f, 9.6f);
+                    Material ribbon = i % 2 == 0 ? _materials.EchoCyan : _materials.EchoGold;
+                    BuilderUtil.CreateBeam("EchoRibbon" + tag, parent,
+                        new Vector3(x, y0, z0), new Vector3(x + Next(rng, -0.8f, 0.8f), y1, z1),
+                        0.075f, ribbon, false, 0.45f);
+                    Visual("RibbonNode" + tag, parent, new Vector3(x, y0, z0),
+                        new Vector3(0.26f, 0.26f, 0.26f), _materials.EchoGold, Quaternion.Euler(0f, 45f, 45f));
                 }
             }
 
             private void AddEchoMonoliths(Transform parent, System.Random rng)
             {
-                for (int side = -1; side <= 1; side += 2)
+                float z = 24f + Next(rng, 0f, 14f);
+                int index = 0;
+                while (z < _length - 12f)
                 {
-                    float z = 24f + Next(rng, 0f, 14f);
-                    int index = 0;
-                    while (z < _length - 12f)
-                    {
-                        string tag = (side < 0 ? "L" : "R") + index;
-                        float x = side * Next(rng, 16.5f, 20.5f);
-                        float height = Next(rng, 7f, 12f);
-                        float tilt = Next(rng, -6f, 6f);
-                        Visual("Monolith" + tag, parent, new Vector3(x, height * 0.5f + 1f, z), new Vector3(1.15f, height, 1.15f), _materials.EchoStone, Quaternion.Euler(0f, Next(rng, -20f, 20f), tilt));
-                        Visual("MonolithRune" + tag, parent, new Vector3(x - side * 0.62f, height * 0.55f + 1f, z), new Vector3(0.1f, height * 0.6f, 0.28f), _materials.EchoCyan, Quaternion.Euler(0f, 0f, tilt));
-                        Visual("MonolithCap" + tag, parent, new Vector3(x, height + 1.5f, z), new Vector3(0.7f, 0.5f, 0.7f), _materials.EchoLilac, Quaternion.Euler(0f, 45f, 45f));
-                        z += Next(rng, 38f, 54f);
-                        index++;
-                    }
+                    string tag = "R" + index;
+                    float x = Next(rng, 16.5f, 20.5f);
+                    float height = Next(rng, 7f, 12f);
+                    float tilt = Next(rng, -6f, 6f);
+                    Visual("Monolith" + tag, parent, new Vector3(x, height * 0.5f + 1f, z),
+                        new Vector3(1.15f, height, 1.15f), _materials.EchoStone,
+                        Quaternion.Euler(0f, Next(rng, -20f, 20f), tilt));
+                    Visual("MonolithRune" + tag, parent, new Vector3(x - 0.62f, height * 0.55f + 1f, z),
+                        new Vector3(0.1f, height * 0.6f, 0.28f), _materials.EchoCyan, Quaternion.Euler(0f, 0f, tilt));
+                    Visual("MonolithCap" + tag, parent, new Vector3(x, height + 1.5f, z),
+                        new Vector3(0.7f, 0.5f, 0.7f), _materials.EchoLilac, Quaternion.Euler(0f, 45f, 45f));
+                    z += Next(rng, 38f, 54f);
+                    index++;
                 }
             }
 
             private void AddEchoDebris(Transform parent, System.Random rng)
             {
-                int count = Mathf.Max(5, Mathf.RoundToInt(_length / 18f));
+                // Sparse crystal fragments; keep the open portal and citadel silhouettes readable.
+                int count = Mathf.Max(3, Mathf.RoundToInt(_length / 36f));
                 for (int i = 0; i < count; i++)
                 {
-                    int side = i % 2 == 0 ? -1 : 1;
-                    float x = side * Next(rng, 5.6f, 12.5f);
-                    float y = Next(rng, 2.8f, 9.5f);
+                    float x = Next(rng, 7.2f, 13.5f);
+                    float y = Next(rng, 3.4f, 8.5f);
                     float z = 4f + (i + Next(rng, 0.4f, 0.9f)) * (_length - 8f) / count;
-                    float size = Next(rng, 0.22f, 0.52f);
-                    Material mat = Pick(rng, _materials.EchoLilac, _materials.EchoCyan, _materials.EchoGold, _materials.EchoViolet);
-                    Visual("Debris" + i, parent, new Vector3(x, y, z), new Vector3(size, size, size), mat, Quaternion.Euler(Next(rng, 0f, 90f), Next(rng, 0f, 90f), 45f));
+                    float size = Next(rng, 0.24f, 0.48f);
+                    Material mat = i % 3 == 0 ? _materials.EchoGold : _materials.EchoLilac;
+                    Visual("DebrisR" + i, parent, new Vector3(x, y, z), new Vector3(size, size, size), mat,
+                        Quaternion.Euler(Next(rng, 0f, 90f), Next(rng, 0f, 90f), 45f));
                 }
             }
 

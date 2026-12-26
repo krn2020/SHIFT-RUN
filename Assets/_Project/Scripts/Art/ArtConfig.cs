@@ -12,28 +12,28 @@ namespace ShiftRun.Art
     public sealed class ArtConfig : ScriptableObject
     {
         [Header("Reality palette")]
-        [SerializeField] private Color realityDeep = new Color(0.094f, 0.137f, 0.176f, 1f);
-        [SerializeField] private Color realitySlate = new Color(0.208f, 0.267f, 0.314f, 1f);
-        [SerializeField] private Color realityStone = new Color(0.467f, 0.522f, 0.545f, 1f);
-        [SerializeField] private Color realityAmber = new Color(0.827f, 0.608f, 0.325f, 1f);
-        [SerializeField] private Color realityTeal = new Color(0.310f, 0.686f, 0.757f, 1f);
+        [SerializeField] private Color realityDeep = new Color(0.125f, 0.169f, 0.196f, 1f);
+        [SerializeField] private Color realitySlate = new Color(0.275f, 0.333f, 0.357f, 1f);
+        [SerializeField] private Color realityStone = new Color(0.49f, 0.525f, 0.525f, 1f);
+        [SerializeField] private Color realityAmber = new Color(0.827f, 0.588f, 0.325f, 1f);
+        [SerializeField] private Color realityTeal = new Color(0.310f, 0.620f, 0.655f, 1f);
 
         [Header("Echo palette")]
-        [SerializeField] private Color echoVoid = new Color(0.161f, 0.137f, 0.247f, 1f);
-        [SerializeField] private Color echoMauve = new Color(0.333f, 0.275f, 0.435f, 1f);
-        [SerializeField] private Color echoLilac = new Color(0.506f, 0.455f, 0.620f, 1f);
-        [SerializeField] private Color echoCyan = new Color(0.384f, 0.804f, 0.902f, 1f);
-        [SerializeField] private Color echoGold = new Color(0.902f, 0.725f, 0.424f, 1f);
+        [SerializeField] private Color echoVoid = new Color(0.176f, 0.188f, 0.267f, 1f);
+        [SerializeField] private Color echoMauve = new Color(0.286f, 0.282f, 0.365f, 1f);
+        [SerializeField] private Color echoLilac = new Color(0.455f, 0.455f, 0.510f, 1f);
+        [SerializeField] private Color echoCyan = new Color(0.310f, 0.720f, 0.835f, 1f);
+        [SerializeField] private Color echoGold = new Color(0.835f, 0.690f, 0.455f, 1f);
 
         [Header("Hazards & collectibles")]
-        [SerializeField] private Color hazardOrange = new Color(0.949f, 0.416f, 0.196f, 1f);
-        [SerializeField] private Color hazardAmber = new Color(0.949f, 0.725f, 0.294f, 1f);
-        [SerializeField] private Color hazardRed = new Color(0.851f, 0.294f, 0.271f, 1f);
-        [SerializeField] private Color collectibleGold = new Color(1f, 0.820f, 0.400f, 1f);
+        [SerializeField] private Color hazardOrange = new Color(0.910f, 0.345f, 0.180f, 1f);
+        [SerializeField] private Color hazardAmber = new Color(0.960f, 0.690f, 0.255f, 1f);
+        [SerializeField] private Color hazardRed = new Color(0.835f, 0.220f, 0.205f, 1f);
+        [SerializeField] private Color collectibleGold = new Color(0.980f, 0.760f, 0.365f, 1f);
 
         [Header("Runner")]
-        [SerializeField] private Color playerSuit = new Color(0.133f, 0.196f, 0.243f, 1f);
-        [SerializeField] private Color playerFabric = new Color(0.827f, 0.608f, 0.325f, 1f);
+        [SerializeField] private Color playerSuit = new Color(0.105f, 0.145f, 0.176f, 1f);
+        [SerializeField] private Color playerFabric = new Color(0.725f, 0.286f, 0.235f, 1f);
         [SerializeField] private Color playerGlow = new Color(0.384f, 0.804f, 0.902f, 1f);
 
         [Header("Obstacle telegraphs")]

@@ -120,3 +120,25 @@ Runner01 — оригинальный городской курьер/иссле
 - Не использовать логотипы/названия чужих франшиз (Subway Surfers, Temple Run, Cyberpunk 2077, Far Cry, The Witcher, The Elder Scrolls и др.) как внутриигровой контент.
 - Если генеративный AI используется для концепт-арта, он не заменяет проверку лицензий/прав на финальные коммерческие ассеты.
 - Не добавлять большой ассет-пак в MVP, пока не проверена производительность и лицензия.
+
+
+## 11. Sprint Review 03 — approved split-world composition (2026-12-26)
+
+The new look target is the user's uploaded SHIFT RUN gameplay reference:
+
+- **LEFT / Reality:** elevated metro rail, a readable train carriage, wet graphite-and-steel city, warm windows and sparse signs.
+- **CENTER:** uninterrupted three-lane metallic runner deck. Medium-value steel panels, subtle transverse seams and restrained lane guides keep the route legible.
+- **RIGHT / Echo:** floating stone shelves, a large gothic citadel, two luminous portals, a stepped cyan route, sparse crystal debris and a jagged dimensional seam.
+- The backdrop is intentionally asymmetric. Do not mirror the Reality city on both sides of the track.
+- The Echo landmark backdrop is scenery-only and stays visible as a parallel world. Actual dimension barriers, gameplay routes and Echo Trail colliders continue to use their existing dimension logic.
+- Bloom and emission are restrained. Cyan is reserved for dimensional architecture and energy routes; amber/red are reserved for warnings and hazards; gold is reserved for collectibles and rare Echo details.
+- The oscillating obstacle is a mechanical sweep arm with a visible pivot, arm and beacon, not a floating rectangular block.
+
+### Visual hierarchy
+1. Runner silhouette.
+2. Next obstacle and the action needed to pass it.
+3. Running surface, lane boundaries and gap edges.
+4. Landmark scenery (train / citadel / portals).
+5. Distant skyline and particles.
+
+The design must remain readable at 360x640 equivalent resolution. The split-world effect is built through environment geometry and lighting, not a static vertical UI overlay.

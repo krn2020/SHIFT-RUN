@@ -402,6 +402,7 @@ namespace ShiftRun.EditorTools
         }
 
         /// <summary>Oscillating barrier: slides across the middle lane; move to the side or time it.</summary>
+        /// <summary>Mechanical sweep arm: lateral motion and visible pivot explain the timing challenge.</summary>
         public static GameObject CreateOscillatingBarrier(Transform parent, BuilderMaterials m, float z, float amplitude, float speed, float phase)
         {
             GameObject root = BuilderUtil.CreateChild("OscillatingBarrier", parent, new Vector3(0f, 0f, z));
@@ -420,41 +421,38 @@ namespace ShiftRun.EditorTools
 
             Transform t = slider.transform;
             var pulse = new List<Object>();
-
-            // Floor sweep markers that travel with the slider.
             Transform markers = BuilderUtil.CreateChild("TelegraphPulse", t).transform;
-            for (int side = -1; side <= 1; side += 2)
+            for (int i = -1; i <= 1; i++)
             {
-                string tag = side < 0 ? "L" : "R";
-                CreateChevron(markers, "Sweep" + tag, new Vector3(side * 0.42f, 0.035f, -1.25f), 0.56f, 0.3f, 0.07f, m.TelegraphWarm, pulse);
-                Part(PrimitiveType.Cube, "SweepTail" + tag, markers, new Vector3(side * 0.42f, 0.035f, -1.72f), new Vector3(0.5f, 0.03f, 0.1f), m.TelegraphWarm, pulse);
+                CreateChevron(markers, "SweepCue" + i, new Vector3(i * 0.42f, 0.035f, -1.42f),
+                    0.48f, 0.28f, 0.065f, m.TelegraphWarm, pulse);
             }
 
-            // Floating hunter block.
-            Part(PrimitiveType.Cube, "Body", t, new Vector3(0f, 1.22f, 0f), new Vector3(1.38f, 1.9f, 0.86f), m.BlockerBody, null, null, true);
-            Part(PrimitiveType.Cube, "BodyUpper", t, new Vector3(0f, 2.2f, 0f), new Vector3(1.08f, 0.34f, 0.72f), m.BlockerBody, null, null, true);
-            Part(PrimitiveType.Cube, "BandLow", t, new Vector3(0f, 0.58f, 0f), new Vector3(1.52f, 0.16f, 0.94f), m.HazardAmber, pulse, null, true);
-            Part(PrimitiveType.Cube, "BandHigh", t, new Vector3(0f, 1.86f, 0f), new Vector3(1.52f, 0.16f, 0.94f), m.HazardAmber, pulse, null, true);
-            Part(PrimitiveType.Cube, "TopCap", t, new Vector3(0f, 2.4f, 0f), new Vector3(1.36f, 0.1f, 0.86f), m.HazardDark);
-            Part(PrimitiveType.Cube, "SensorStripFront", t, new Vector3(0f, 1.22f, -0.44f), new Vector3(0.82f, 0.3f, 0.04f), m.HazardRed, pulse);
-            Part(PrimitiveType.Cube, "SensorStripBack", t, new Vector3(0f, 1.22f, 0.44f), new Vector3(0.82f, 0.3f, 0.04f), m.HazardRed, pulse);
-            Part(PrimitiveType.Cube, "CenterLens", t, new Vector3(0f, 1.22f, -0.465f), new Vector3(0.3f, 0.22f, 0.04f), m.TelegraphWarm, pulse);
-            Part(PrimitiveType.Cube, "CenterLensBack", t, new Vector3(0f, 1.22f, 0.465f), new Vector3(0.3f, 0.22f, 0.04f), m.TelegraphWarm, pulse);
-
-            for (int side = -1; side <= 1; side += 2)
+            Part(PrimitiveType.Cylinder, "SweepPivotBase", t, new Vector3(-0.45f, 0.32f, 0f),
+                new Vector3(0.58f, 0.22f, 0.58f), m.RealityDark, null, null, true);
+            Part(PrimitiveType.Cylinder, "SweepPivotHub", t, new Vector3(-0.45f, 1.18f, 0f),
+                new Vector3(0.42f, 0.34f, 0.42f), m.RealitySteel, null, Quaternion.Euler(90f, 0f, 0f), true);
+            Part(PrimitiveType.Cylinder, "SweepPivotCore", t, new Vector3(-0.45f, 1.18f, -0.19f),
+                new Vector3(0.18f, 0.08f, 0.18f), m.HazardAmber, pulse, Quaternion.Euler(90f, 0f, 0f));
+            Part(PrimitiveType.Cube, "SweepArm", t, new Vector3(0.12f, 1.18f, 0f),
+                new Vector3(1.2f, 0.18f, 0.24f), m.HazardDark, null, null, true);
+            Part(PrimitiveType.Cube, "SweepArmCore", t, new Vector3(0.12f, 1.18f, -0.135f),
+                new Vector3(1.08f, 0.07f, 0.035f), m.HazardOrange, pulse);
+            for (int i = 0; i < 3; i++)
             {
-                string tag = side < 0 ? "L" : "R";
-                Part(PrimitiveType.Cube, "Headlight" + tag, t, new Vector3(side * 0.46f, 1.04f, -0.44f), new Vector3(0.2f, 0.18f, 0.05f), m.HazardOrange, pulse);
-                Part(PrimitiveType.Cylinder, "ThrusterPod" + tag, t, new Vector3(side * 0.8f, 1.2f, 0f), new Vector3(0.22f, 0.62f, 0.3f), m.RealitySteel);
-                Part(PrimitiveType.Cube, "ThrusterGlow" + tag, t, new Vector3(side * 0.83f, 0.62f, 0f), new Vector3(0.16f, 0.1f, 0.46f), m.HazardAmber, pulse);
-                Part(PrimitiveType.Cube, "ThrusterGlowTop" + tag, t, new Vector3(side * 0.83f, 1.78f, 0f), new Vector3(0.16f, 0.1f, 0.46f), m.HazardAmber, pulse);
+                Part(PrimitiveType.Cube, "SweepStripe" + i, t, new Vector3(-0.18f + i * 0.32f, 1.18f, -0.16f),
+                    new Vector3(0.12f, 0.2f, 0.035f), m.HazardAmber, null, Quaternion.Euler(0f, 0f, 18f));
             }
-
-            for (int i = -1; i <= 1; i += 2)
-            {
-                Part(PrimitiveType.Cube, "Stripes" + i, t, new Vector3(0f, 1.54f, -0.445f), new Vector3(0.12f, 0.9f, 0.03f), m.HazardStripe, null, Quaternion.Euler(0f, 0f, 32f * i));
-                Part(PrimitiveType.Cube, "StripesBack" + i, t, new Vector3(0f, 1.54f, 0.445f), new Vector3(0.12f, 0.9f, 0.03f), m.HazardStripe, null, Quaternion.Euler(0f, 0f, 32f * i));
-            }
+            Part(PrimitiveType.Cylinder, "SweepTipBeacon", t, new Vector3(0.78f, 1.18f, 0f),
+                new Vector3(0.34f, 0.38f, 0.34f), m.HazardOrange, pulse, Quaternion.Euler(90f, 0f, 0f));
+            Part(PrimitiveType.Sphere, "SweepTipLens", t, new Vector3(0.78f, 1.18f, -0.2f),
+                new Vector3(0.2f, 0.2f, 0.08f), m.TelegraphWarm, pulse);
+            Part(PrimitiveType.Cube, "PivotSensorMast", t, new Vector3(-0.45f, 1.78f, 0f),
+                new Vector3(0.08f, 1.0f, 0.08f), m.RealitySteel);
+            Part(PrimitiveType.Cube, "PivotSensor", t, new Vector3(-0.45f, 2.28f, 0f),
+                new Vector3(0.38f, 0.22f, 0.34f), m.HazardDark);
+            Part(PrimitiveType.Sphere, "PivotSensorLens", t, new Vector3(-0.45f, 2.28f, -0.2f),
+                new Vector3(0.18f, 0.18f, 0.08f), m.HazardRed, pulse);
 
             AttachTelegraph(slider, m, pulse, markers, false);
             return root;

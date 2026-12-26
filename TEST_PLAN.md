@@ -207,3 +207,21 @@ EditMode-покрытие (53/53 PASS): валидация конфигов (`Ru
 - `ArtCapture` — служебная look-dev утилита; в релизную сборку не входит.
 
 Статусы задач и следующий шаг — в `BACKLOG.md`; принятые решения — в `DECISIONS.md` (D-013…D-035).
+
+
+## 9. Sprint Review 03 — visual readability checks (manual, required)
+
+After running the Editor Builder to regenerate assets:
+
+1. Open NeonDistrict_Prototype in Portrait Game View at 1080x1920 and 360x640.
+2. Verify the runner is the strongest foreground silhouette; deck edges and three lanes remain visible.
+3. Verify the metro train and Reality city occupy the LEFT side only and do not enter the gameplay collider corridor.
+4. Verify Echo platforms, portals and citadel occupy the RIGHT side and are scenery-only (no unintended colliders).
+5. Verify the rift seam remains outside the outer curb and does not appear to be a lethal wall.
+6. Confirm six obstacle classes are recognizable by silhouette: jump hurdle, overhead slide beam, full lane blocker, mechanical sweep arm, dimension gate and open gap.
+7. Check that warning telegraphs do not hide the obstacle or obscure collectibles.
+8. Check Reality and Echo lighting on OLED and LCD displays; ensure windows and energy materials do not bloom into white.
+9. Run S01-S07 and confirm no decorative object intercepts the runner.
+10. Record FPS, memory and GC allocation on Low/Medium/High profiles.
+
+Editor compilation or PlayMode tests alone do not prove visual acceptance. Attach actual Unity Game View / device screenshots to the sprint report.
