@@ -60,16 +60,16 @@ namespace ShiftRun.EditorTools
             BuilderUtil.Set(configs.Dimension, "shiftCooldown", 1f);
             BuilderUtil.Set(configs.Dimension, "perfectShiftCooldownFactor", 0.5f);
             BuilderUtil.Set(configs.Dimension, "transitionDuration", 0.35f);
-            BuilderUtil.Set(configs.Dimension, "realityTheme.ambient", new Color(0.32f, 0.38f, 0.44f, 1f));
-            BuilderUtil.Set(configs.Dimension, "realityTheme.fog", new Color(0.12f, 0.17f, 0.22f, 1f));
-            BuilderUtil.Set(configs.Dimension, "realityTheme.background", new Color(0.085f, 0.12f, 0.16f, 1f));
-            BuilderUtil.Set(configs.Dimension, "realityTheme.keyLight", new Color(0.82f, 0.90f, 0.96f, 1f));
-            BuilderUtil.Set(configs.Dimension, "realityTheme.keyLightIntensity", 1.35f);
-            BuilderUtil.Set(configs.Dimension, "echoTheme.ambient", new Color(0.31f, 0.30f, 0.44f, 1f));
-            BuilderUtil.Set(configs.Dimension, "echoTheme.fog", new Color(0.17f, 0.15f, 0.29f, 1f));
-            BuilderUtil.Set(configs.Dimension, "echoTheme.background", new Color(0.12f, 0.11f, 0.20f, 1f));
-            BuilderUtil.Set(configs.Dimension, "echoTheme.keyLight", new Color(0.80f, 0.76f, 1f, 1f));
-            BuilderUtil.Set(configs.Dimension, "echoTheme.keyLightIntensity", 1.28f);
+            BuilderUtil.Set(configs.Dimension, "realityTheme.ambient", new Color(0.46f, 0.49f, 0.55f, 1f));
+            BuilderUtil.Set(configs.Dimension, "realityTheme.fog", new Color(0.19f, 0.23f, 0.30f, 1f));
+            BuilderUtil.Set(configs.Dimension, "realityTheme.background", new Color(0.075f, 0.105f, 0.16f, 1f));
+            BuilderUtil.Set(configs.Dimension, "realityTheme.keyLight", new Color(0.92f, 0.94f, 1f, 1f));
+            BuilderUtil.Set(configs.Dimension, "realityTheme.keyLightIntensity", 1.48f);
+            BuilderUtil.Set(configs.Dimension, "echoTheme.ambient", new Color(0.43f, 0.39f, 0.57f, 1f));
+            BuilderUtil.Set(configs.Dimension, "echoTheme.fog", new Color(0.19f, 0.15f, 0.32f, 1f));
+            BuilderUtil.Set(configs.Dimension, "echoTheme.background", new Color(0.10f, 0.075f, 0.19f, 1f));
+            BuilderUtil.Set(configs.Dimension, "echoTheme.keyLight", new Color(0.86f, 0.80f, 1f, 1f));
+            BuilderUtil.Set(configs.Dimension, "echoTheme.keyLightIntensity", 1.42f);
             EditorUtility.SetDirty(configs.Dimension);
 
             configs.EchoTrail = LoadOrCreate<EchoTrailConfig>(ProjectBuilder.Root + "/Data/Dimensions/EchoTrailConfig.asset");
@@ -98,26 +98,26 @@ namespace ShiftRun.EditorTools
         private static void WriteArtDefaults(ArtConfig art)
         {
             // Approved "Cinematic Fantasy Sci-Fi" palette for Neon District.
-            BuilderUtil.Set(art, "realityDeep", Hex("18232D"));
-            BuilderUtil.Set(art, "realitySlate", Hex("354450"));
-            BuilderUtil.Set(art, "realityStone", Hex("77858B"));
-            BuilderUtil.Set(art, "realityAmber", Hex("D39B53"));
-            BuilderUtil.Set(art, "realityTeal", Hex("4FAFC1"));
+            BuilderUtil.Set(art, "realityDeep", Hex("2A3746"));
+            BuilderUtil.Set(art, "realitySlate", Hex("56677C"));
+            BuilderUtil.Set(art, "realityStone", Hex("96A2B0"));
+            BuilderUtil.Set(art, "realityAmber", Hex("F59A45"));
+            BuilderUtil.Set(art, "realityTeal", Hex("33AED0"));
 
-            BuilderUtil.Set(art, "echoVoid", Hex("29233F"));
-            BuilderUtil.Set(art, "echoMauve", Hex("55466F"));
-            BuilderUtil.Set(art, "echoLilac", Hex("81749E"));
-            BuilderUtil.Set(art, "echoCyan", Hex("62CDE6"));
-            BuilderUtil.Set(art, "echoGold", Hex("E6B96C"));
+            BuilderUtil.Set(art, "echoVoid", Hex("2B2447"));
+            BuilderUtil.Set(art, "echoMauve", Hex("594A78"));
+            BuilderUtil.Set(art, "echoLilac", Hex("9584B8"));
+            BuilderUtil.Set(art, "echoCyan", Hex("35BDF4"));
+            BuilderUtil.Set(art, "echoGold", Hex("F7C56A"));
 
             BuilderUtil.Set(art, "hazardOrange", Hex("F26A32"));
             BuilderUtil.Set(art, "hazardAmber", Hex("F2B94B"));
             BuilderUtil.Set(art, "hazardRed", Hex("D94B45"));
             BuilderUtil.Set(art, "collectibleGold", Hex("FFD166"));
 
-            BuilderUtil.Set(art, "playerSuit", Hex("22323E"));
-            BuilderUtil.Set(art, "playerFabric", Hex("D39B53"));
-            BuilderUtil.Set(art, "playerGlow", Hex("62CDE6"));
+            BuilderUtil.Set(art, "playerSuit", Hex("182B3D"));
+            BuilderUtil.Set(art, "playerFabric", Hex("C94B48"));
+            BuilderUtil.Set(art, "playerGlow", Hex("43D4F5"));
 
             BuilderUtil.Set(art, "telegraphLeadTime", 1.4f);
             BuilderUtil.Set(art, "telegraphMinLead", 1.2f);
