@@ -140,3 +140,11 @@ SR-001 → SR-002 → SR-003 → SR-010 → SR-013 → SR-011 → SR-012 → SR-
 - New Echo scenic pieces are decorative only. They do not add gameplay colliders or bypass the authored Echo Trail in S05/S07.
 - This branch changes Editor Builder source. Run the existing Build All/ProjectBuilder.BuildAll workflow in Unity to regenerate materials, segment prefabs, scenes and previews before judging the visuals.
 - Unity Editor, C# compilation, test execution, GPU capture and Android build were not available during this GitHub-only edit. Do not mark these checks PASS until performed.
+
+
+## Build fix — Unity compile compatibility (2026-12-26)
+
+- Replaced unsupported `PrimitiveType.Cone` usages in the new citadel and ArtPreview with tiered built-in cylinders/spheres supported by Unity.
+- Replaced references to non-existent `BuilderMaterials.RealityStone` and `BuilderMaterials.EchoVoid` with existing `RealityConcrete` and `RiftDeep` materials.
+- Static source scan confirms these five compiler-error patterns are no longer present in the touched builder files.
+- Unity Editor compilation and scene regeneration still require local verification; this patch is not marked as a successful Unity build.

@@ -687,7 +687,7 @@ namespace ShiftRun.EditorTools
                     Visual("MetroRail", parent, new Vector3(railX, 0.12f, _length * 0.5f),
                         new Vector3(0.16f, 0.22f, _length), _materials.RealitySteel);
                     Visual("MetroRailInner", parent, new Vector3(railX, 0.25f, _length * 0.5f),
-                        new Vector3(0.06f, 0.05f, _length), _materials.RealityStone);
+                        new Vector3(0.06f, 0.05f, _length), _materials.RealityConcrete);
                 }
 
                 float trainZ = Mathf.Clamp(_length * 0.34f, 18f, _length - 12f);
@@ -1022,7 +1022,7 @@ namespace ShiftRun.EditorTools
                 Visual("CitadelKeepUpper", parent, new Vector3(x, 11.12f, centerZ), new Vector3(3.1f, 0.55f, 3.2f), _materials.EchoMauve);
                 Visual("CitadelKeepCrown", parent, new Vector3(x, 12.05f, centerZ), new Vector3(2.2f, 1.5f, 2.2f), _materials.EchoLilac);
                 Visual("CitadelKeepWindow", parent, new Vector3(x, 8.7f, centerZ - 2.23f), new Vector3(0.72f, 1.55f, 0.05f), _materials.EchoGold);
-                Visual("CitadelKeepDoor", parent, new Vector3(x, 6.45f, centerZ - 2.23f), new Vector3(1.05f, 1.9f, 0.05f), _materials.EchoVoid);
+                Visual("CitadelKeepDoor", parent, new Vector3(x, 6.45f, centerZ - 2.23f), new Vector3(1.05f, 1.9f, 0.05f), _materials.RiftDeep);
 
                 for (int side = -1; side <= 1; side += 2)
                 {
@@ -1033,8 +1033,13 @@ namespace ShiftRun.EditorTools
                         Visual("CitadelTowerBase", parent, new Vector3(tx, 6.1f, tz), new Vector3(1.75f, 1.1f, 1.75f), _materials.EchoMauve);
                         Visual("CitadelTowerShaft", parent, new Vector3(tx, 8.2f, tz), new Vector3(1.08f, 3.6f, 1.08f), _materials.EchoStone);
                         Visual("CitadelTowerBand", parent, new Vector3(tx, 9.95f, tz), new Vector3(1.35f, 0.22f, 1.35f), _materials.EchoGold);
-                        BuilderUtil.CreateVisual(PrimitiveType.Cone, "CitadelTowerSpire", parent,
-                            new Vector3(tx, 11.1f, tz), new Vector3(1.28f, 2.2f, 1.28f), _materials.EchoLilac);
+                        // Tiered cylinder spire: Unity's PrimitiveType has no Cone primitive.
+                        BuilderUtil.CreateVisual(PrimitiveType.Cylinder, "CitadelTowerSpireLower", parent,
+                            new Vector3(tx, 10.76f, tz), new Vector3(0.64f, 0.44f, 0.64f), _materials.EchoLilac);
+                        BuilderUtil.CreateVisual(PrimitiveType.Cylinder, "CitadelTowerSpireUpper", parent,
+                            new Vector3(tx, 11.52f, tz), new Vector3(0.38f, 0.38f, 0.38f), _materials.EchoStone);
+                        BuilderUtil.CreateVisual(PrimitiveType.Sphere, "CitadelTowerSpireTip", parent,
+                            new Vector3(tx, 11.94f, tz), new Vector3(0.22f, 0.42f, 0.22f), _materials.EchoGold);
                         Visual("CitadelTowerSlit", parent, new Vector3(tx, 8.3f, tz - 0.56f),
                             new Vector3(0.24f, 0.9f, 0.04f), _materials.EchoGold);
                     }
@@ -1044,8 +1049,13 @@ namespace ShiftRun.EditorTools
                 {
                     float sx = x + (i - 1.5f) * 2.2f;
                     float sy = 12.2f + (i % 2) * 1.2f;
-                    BuilderUtil.CreateVisual(PrimitiveType.Cone, "CitadelNeedle" + i, parent,
-                        new Vector3(sx, sy, centerZ + 0.2f), new Vector3(0.44f, 3.8f + (i % 2), 0.44f), _materials.EchoGold);
+                    float needleHeight = 3.8f + (i % 2);
+                    BuilderUtil.CreateVisual(PrimitiveType.Cylinder, "CitadelNeedleBase" + i, parent,
+                        new Vector3(sx, sy - needleHeight * 0.18f, centerZ + 0.2f),
+                        new Vector3(0.24f, needleHeight * 0.32f, 0.24f), _materials.EchoGold);
+                    BuilderUtil.CreateVisual(PrimitiveType.Cylinder, "CitadelNeedleTip" + i, parent,
+                        new Vector3(sx, sy + needleHeight * 0.22f, centerZ + 0.2f),
+                        new Vector3(0.13f, needleHeight * 0.18f, 0.13f), _materials.EchoLilac);
                 }
 
                 Visual("CitadelFrontWall", parent, new Vector3(x, 6.5f, centerZ - 4.4f), new Vector3(9.8f, 1.9f, 0.7f), _materials.EchoMauve);

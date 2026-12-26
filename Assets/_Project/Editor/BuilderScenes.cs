@@ -516,8 +516,10 @@ namespace ShiftRun.EditorTools
                     float tx = castleX + side * 4.5f;
                     float tz = castleZ + fore * 3.0f;
                     Visual("PreviewCitadelTower", t, new Vector3(tx, 8.5f, tz), new Vector3(1.1f, 4.6f, 1.1f), m.EchoStone);
-                    BuilderUtil.CreateVisual(PrimitiveType.Cone, "PreviewCitadelSpire", t,
-                        new Vector3(tx, 11.3f, tz), new Vector3(1.35f, 2.3f, 1.35f), m.EchoGold);
+                    BuilderUtil.CreateVisual(PrimitiveType.Cylinder, "PreviewCitadelSpireBase", t,
+                        new Vector3(tx, 10.95f, tz), new Vector3(0.62f, 0.52f, 0.62f), m.EchoGold);
+                    BuilderUtil.CreateVisual(PrimitiveType.Cylinder, "PreviewCitadelSpireTip", t,
+                        new Vector3(tx, 11.75f, tz), new Vector3(0.34f, 0.36f, 0.34f), m.EchoLilac);
                 }
             }
 
