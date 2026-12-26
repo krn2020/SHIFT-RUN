@@ -148,3 +148,14 @@ SR-001 → SR-002 → SR-003 → SR-010 → SR-013 → SR-011 → SR-012 → SR-
 - Replaced references to non-existent `BuilderMaterials.RealityStone` and `BuilderMaterials.EchoVoid` with existing `RealityConcrete` and `RiftDeep` materials.
 - Static source scan confirms these five compiler-error patterns are no longer present in the touched builder files.
 - Unity Editor compilation and scene regeneration still require local verification; this patch is not marked as a successful Unity build.
+
+
+## EPIC 10 — Art Overhaul 01: reference-driven cinematic readability (2026-12-26)
+
+- [ ] **AO-001 [P0] Midtone and lighting pass.** Lift gameplay/menu/preview ambient and key lighting, reduce fog density, tune ACES/Bloom/ColorAdjustments for a brighter but non-clipped image. Source updated; Unity render verification NOT RUN.
+- [ ] **AO-002 [P0] World palette refinement.** Distinguish graphite/steel, cool glass, warm amber signals, Echo violet stone and cyan energy. ArtConfig defaults updated; verify serialized ArtConfig.asset regeneration via BuildAll.
+- [ ] **AO-003 [P1] Metro landmark readability.** Add front cab, windshield and paired headlamps to train; add a small set of large window bays and facade ribs to near towers.
+- [ ] **AO-004 [P1] External asset integration plan.** Document required original/licensed modular environment and rigged runner assets; preserve gameplay geometry and record licenses.
+- [ ] **AO-005 [P1] Unity visual/test validation.** BuildAll, EditMode, PlayMode, GPU captures, Android APK and on-device performance/readability checks. NOT RUN from GitHub-only environment.
+
+Do not mark any AO task DONE until its corresponding Unity/device acceptance gate has actually passed.

@@ -225,3 +225,20 @@ After running the Editor Builder to regenerate assets:
 10. Record FPS, memory and GC allocation on Low/Medium/High profiles.
 
 Editor compilation or PlayMode tests alone do not prove visual acceptance. Attach actual Unity Game View / device screenshots to the sprint report.
+
+
+## 10. Art Overhaul 01 — reference-driven visual acceptance
+
+After checking out art-overhaul-01 and running SHIFT RUN > 1. Build Project Content:
+
+1. Capture gameplay at 1080x1920 and inspect at 360x640.
+2. Verify lifted midtones still read as night and cyan/amber emissives are not clipped.
+3. Verify runner, lane boundaries, collectible trail and six obstacle silhouettes remain legible.
+4. Verify metro cab/headlamps are visible LEFT and outside the collision corridor.
+5. Verify facade windows add scale without becoming a distracting grid.
+6. Verify Echo castle, floating islands and portals remain visible RIGHT.
+7. Compare Low/Medium/High quality tiers.
+8. Run EditMode/PlayMode tests and build Android ARM64 APK.
+9. On device, record average/min FPS, memory, GC allocations and thermal behaviour over a 5-minute run.
+
+Automated tests and static code checks do not replace GPU and Android visual acceptance.

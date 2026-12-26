@@ -39,16 +39,16 @@ namespace ShiftRun.EditorTools
             ArtConfig art = configs.Art;
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             ConfigureEnvironment(
-                ambient: new Color(0.34f, 0.35f, 0.35f),
-                fog: new Color(0.14f, 0.16f, 0.17f),
-                background: new Color(0.065f, 0.078f, 0.086f),
-                fogDensity: 0.0085f);
+                ambient: new Color(0.46f, 0.49f, 0.55f),
+                fog: new Color(0.19f, 0.23f, 0.30f),
+                background: new Color(0.075f, 0.105f, 0.16f),
+                fogDensity: 0.0048f);
 
             // Key light: cool moonlit tone. Warm amber + teal fills frame the city without HDR overblow.
-            Light keyLight = CreateDirectionalLight("Key Light", new Vector3(52f, -34f, 0f), new Color(0.91f, 0.89f, 0.82f), 1.28f, LightShadows.Soft, 0.62f);
-            CreatePointLight("Fill Light Amber", new Vector3(-5.6f, 4.4f, -2.6f), Color.Lerp(art.RealityAmber, Color.white, 0.12f), 5.5f, 18f);
-            CreatePointLight("Fill Light Teal", new Vector3(5.8f, 4.0f, 1.5f), Color.Lerp(art.RealityTeal, Color.white, 0.08f), 4.6f, 18f);
-            CreatePointLight("Rim Light Far", new Vector3(0f, 5.6f, 9f), Color.Lerp(art.RealityAmber, art.HazardOrange, 0.35f), 4.2f, 22f);
+            Light keyLight = CreateDirectionalLight("Key Light", new Vector3(48f, -34f, 0f), new Color(0.92f, 0.94f, 1f), 1.48f, LightShadows.Soft, 0.58f);
+            CreatePointLight("Fill Light Amber", new Vector3(-5.6f, 4.8f, -2.6f), Color.Lerp(art.RealityAmber, Color.white, 0.08f), 6.2f, 20f);
+            CreatePointLight("Fill Light Teal", new Vector3(5.8f, 4.4f, 1.5f), Color.Lerp(art.RealityTeal, Color.white, 0.06f), 5.4f, 20f);
+            CreatePointLight("Rim Light Far", new Vector3(0f, 6.2f, 12f), Color.Lerp(art.RealityAmber, art.HazardOrange, 0.28f), 4.8f, 24f);
 
             // Track runtime container and runner.
             var trackRoot = new GameObject("[Track Runtime]");
@@ -70,7 +70,7 @@ namespace ShiftRun.EditorTools
             }
 
             // Camera (fixed portrait follow rig shared with FollowCameraPlayModeTests).
-            Camera camera = CreateGameplayCamera(runner.transform, new Vector3(0f, 4.9f, -7.6f), new Vector3(0f, 1.1f, 8f), 64f, new Color(0.085f, 0.12f, 0.16f));
+            Camera camera = CreateGameplayCamera(runner.transform, new Vector3(0f, 5.15f, -8.0f), new Vector3(0f, 1.25f, 9.5f), 62f, new Color(0.075f, 0.105f, 0.16f));
             CreatePostFxVolume();
 
             // Systems.
@@ -228,10 +228,10 @@ namespace ShiftRun.EditorTools
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             ConfigureEnvironment(
-                ambient: new Color(0.31f, 0.33f, 0.43f),
-                fog: new Color(0.105f, 0.11f, 0.18f),
-                background: new Color(0.07f, 0.08f, 0.135f),
-                fogDensity: 0.0115f);
+                ambient: new Color(0.43f, 0.46f, 0.56f),
+                fog: new Color(0.13f, 0.15f, 0.24f),
+                background: new Color(0.075f, 0.09f, 0.16f),
+                fogDensity: 0.0075f);
 
             CreateDirectionalLight("Key Light", new Vector3(48f, -32f, 0f), new Color(0.80f, 0.86f, 1f), 1.28f, LightShadows.Soft, 0.6f);
             CreatePointLight("Rim Light Amber", new Vector3(-4.5f, 3.2f, -1.4f), Color.Lerp(configs.Art.RealityAmber, Color.white, 0.1f), 6.5f, 15f);
@@ -312,15 +312,15 @@ namespace ShiftRun.EditorTools
             ArtConfig art = configs.Art;
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             ConfigureEnvironment(
-                ambient: new Color(0.38f, 0.38f, 0.36f),
-                fog: new Color(0.12f, 0.13f, 0.14f),
-                background: new Color(0.05f, 0.065f, 0.075f),
-                fogDensity: 0.0045f);
+                ambient: new Color(0.48f, 0.51f, 0.56f),
+                fog: new Color(0.15f, 0.19f, 0.25f),
+                background: new Color(0.065f, 0.09f, 0.13f),
+                fogDensity: 0.0032f);
 
-            CreateDirectionalLight("Key Light", new Vector3(48f, -34f, 0f), new Color(0.90f, 0.94f, 0.99f), 1.35f, LightShadows.Soft, 0.55f);
-            CreatePointLight("Warm Fill", new Vector3(-8.5f, 4.6f, 7f), Color.Lerp(art.RealityAmber, Color.white, 0.12f), 6f, 20f);
-            CreatePointLight("Cool Fill", new Vector3(8.5f, 4.2f, 15f), Color.Lerp(art.RealityTeal, Color.white, 0.1f), 5.5f, 20f);
-            CreatePointLight("Echo Fill", new Vector3(-7.5f, 4.2f, 16f), Color.Lerp(art.EchoLilac, Color.white, 0.25f), 4.5f, 18f);
+            CreateDirectionalLight("Key Light", new Vector3(48f, -34f, 0f), new Color(0.94f, 0.96f, 1f), 1.5f, LightShadows.Soft, 0.52f);
+            CreatePointLight("Warm Fill", new Vector3(-8.5f, 5.0f, 7f), Color.Lerp(art.RealityAmber, Color.white, 0.08f), 6.8f, 22f);
+            CreatePointLight("Cool Fill", new Vector3(8.5f, 4.8f, 15f), Color.Lerp(art.RealityTeal, Color.white, 0.08f), 6.2f, 22f);
+            CreatePointLight("Echo Fill", new Vector3(7.5f, 5.2f, 16f), Color.Lerp(art.EchoLilac, Color.white, 0.18f), 5.2f, 20f);
 
             var cameraObject = new GameObject("Main Camera");
             cameraObject.tag = "MainCamera";
@@ -663,9 +663,9 @@ namespace ShiftRun.EditorTools
 
             // Restrained bloom: only hot emissive accents glow; HDR threshold keeps the city readable.
             bloom.active = true;
-            bloom.intensity.Override(0.28f);
-            bloom.threshold.Override(1.22f);
-            bloom.scatter.Override(0.48f);
+            bloom.intensity.Override(0.34f);
+            bloom.threshold.Override(1.18f);
+            bloom.scatter.Override(0.42f);
             EditorUtility.SetDirty(bloom);
 
             // ACES tone mapping keeps saturated HDR emission (amber / teal / cyan / violet) from clipping to white.
@@ -693,9 +693,9 @@ namespace ShiftRun.EditorTools
             }
 
             colorAdjustments.active = true;
-            colorAdjustments.postExposure.Override(0.18f);
-            colorAdjustments.contrast.Override(7f);
-            colorAdjustments.saturation.Override(-4f);
+            colorAdjustments.postExposure.Override(0.38f);
+            colorAdjustments.contrast.Override(4f);
+            colorAdjustments.saturation.Override(5f);
             EditorUtility.SetDirty(colorAdjustments);
 
             EditorUtility.SetDirty(profile);

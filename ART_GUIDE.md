@@ -142,3 +142,33 @@ The new look target is the user's uploaded SHIFT RUN gameplay reference:
 5. Distant skyline and particles.
 
 The design must remain readable at 360x640 equivalent resolution. The split-world effect is built through environment geometry and lighting, not a static vertical UI overlay.
+
+
+## 12. Art Overhaul 01 — reference-driven visual pass
+
+The approved target is the uploaded SHIFT RUN gameplay reference: a cinematic runner on a wet elevated metro deck, Reality city/train on the LEFT, a bright dimensional rift near the CENTER-RIGHT, and a gothic floating kingdom with a stepped cyan route on the RIGHT.
+
+This branch is a focused vertical-slice art pass, not a claim that procedural primitives can equal a finished AAA render.
+
+- Increased midtone separation and reduced fog density so track, player, train and hazards remain visible on OLED phones.
+- Increased ambient/key fill without adding many real-time point lights.
+- Rebalanced graphite/steel, cool glass, warm amber, Echo violet stone and cyan energy.
+- Added a recognisable metro cab face, windshield and paired headlamps.
+- Added a restrained set of large facade window bays and metal ribs to improve building scale without generating a dense expensive window grid.
+- Preserved the central three-lane gameplay corridor, obstacle colliders, dimension masks, segment lengths and input logic.
+
+### Production asset pass still required
+The supplied reference uses authored high-detail 3D assets and a cinematic wide composition. To move beyond the procedural prototype, import original/licensed assets for:
+1. Modular elevated metro track, railings, sleepers and train carriages.
+2. Cyberpunk modular building facades, roof props, billboards and distant skyline.
+3. Gothic castle modular kit, floating rock islands, bridges, portal ring and crystal formations.
+4. A rigged runner character with run/jump/slide/rail animations.
+
+Prefer mobile-ready assets (LOD0–LOD2, baked/trim-sheet materials, 1–2K textures, URP/Lit). Keep source/license/version in ASSET_CREDITS.md; do not commit ripped game assets or franchise logos. Replace scenery-only groups behind stable prefab interfaces; do not alter gameplay collider geometry while swapping art.
+
+### Acceptance gates
+- Run ProjectBuilder.BuildAll in Unity 6000.7.1f1.
+- Capture CaptureGameplayPlayMode and CaptureArtPreview at 1080x1920 and inspect at 360x640.
+- Confirm obstacle silhouettes and lane edges remain readable after the brighter grade.
+- Run EditMode and PlayMode tests; build an ARM64 Android APK.
+- Perform on-device OLED/LCD checks and record FPS/memory before accepting this art pass.

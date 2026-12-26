@@ -12,18 +12,18 @@ namespace ShiftRun.Art
     public sealed class ArtConfig : ScriptableObject
     {
         [Header("Reality palette")]
-        [SerializeField] private Color realityDeep = new Color(0.125f, 0.169f, 0.196f, 1f);
-        [SerializeField] private Color realitySlate = new Color(0.275f, 0.333f, 0.357f, 1f);
-        [SerializeField] private Color realityStone = new Color(0.49f, 0.525f, 0.525f, 1f);
-        [SerializeField] private Color realityAmber = new Color(0.827f, 0.588f, 0.325f, 1f);
-        [SerializeField] private Color realityTeal = new Color(0.310f, 0.620f, 0.655f, 1f);
+        [SerializeField] private Color realityDeep = new Color(0.165f, 0.215f, 0.275f, 1f);
+        [SerializeField] private Color realitySlate = new Color(0.335f, 0.405f, 0.485f, 1f);
+        [SerializeField] private Color realityStone = new Color(0.59f, 0.635f, 0.69f, 1f);
+        [SerializeField] private Color realityAmber = new Color(0.96f, 0.60f, 0.27f, 1f);
+        [SerializeField] private Color realityTeal = new Color(0.20f, 0.68f, 0.82f, 1f);
 
         [Header("Echo palette")]
-        [SerializeField] private Color echoVoid = new Color(0.176f, 0.188f, 0.267f, 1f);
-        [SerializeField] private Color echoMauve = new Color(0.286f, 0.282f, 0.365f, 1f);
-        [SerializeField] private Color echoLilac = new Color(0.455f, 0.455f, 0.510f, 1f);
-        [SerializeField] private Color echoCyan = new Color(0.310f, 0.720f, 0.835f, 1f);
-        [SerializeField] private Color echoGold = new Color(0.835f, 0.690f, 0.455f, 1f);
+        [SerializeField] private Color echoVoid = new Color(0.17f, 0.15f, 0.27f, 1f);
+        [SerializeField] private Color echoMauve = new Color(0.35f, 0.29f, 0.48f, 1f);
+        [SerializeField] private Color echoLilac = new Color(0.58f, 0.50f, 0.70f, 1f);
+        [SerializeField] private Color echoCyan = new Color(0.20f, 0.72f, 0.98f, 1f);
+        [SerializeField] private Color echoGold = new Color(0.98f, 0.76f, 0.42f, 1f);
 
         [Header("Hazards & collectibles")]
         [SerializeField] private Color hazardOrange = new Color(0.910f, 0.345f, 0.180f, 1f);

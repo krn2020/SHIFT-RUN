@@ -726,6 +726,22 @@ namespace ShiftRun.EditorTools
                     new Vector3(1.72f, 1.5f, 0.06f), _materials.RealitySteel);
                 Visual("TrainRearGlass", train, new Vector3(0f, 2.18f, -7.57f),
                     new Vector3(1.24f, 0.72f, 0.04f), _materials.WindowCool);
+                // Forward cab face, windshield and paired headlamps make the metro read as a vehicle.
+                Visual("TrainFrontFace", train, new Vector3(0f, 1.78f, 7.54f),
+                    new Vector3(2.34f, 1.72f, 0.12f), _materials.RealityMid);
+                Visual("TrainFrontWindshield", train, new Vector3(0f, 2.34f, 7.62f),
+                    new Vector3(1.78f, 0.78f, 0.045f), _materials.WindowCool);
+                Visual("TrainFrontWindshieldFrame", train, new Vector3(0f, 2.78f, 7.65f),
+                    new Vector3(1.94f, 0.09f, 0.06f), _materials.RealitySteel);
+                Visual("TrainFrontLowerPanel", train, new Vector3(0f, 1.30f, 7.63f),
+                    new Vector3(1.98f, 0.42f, 0.08f), _materials.RealityDark);
+                for (int lampSide = -1; lampSide <= 1; lampSide += 2)
+                {
+                    Visual("TrainHeadlamp", train, new Vector3(lampSide * 0.88f, 1.18f, 7.66f),
+                        new Vector3(0.30f, 0.24f, 0.08f), _materials.WindowWarm);
+                    Visual("TrainMarkerLamp", train, new Vector3(lampSide * 1.02f, 2.92f, 7.63f),
+                        new Vector3(0.12f, 0.12f, 0.06f), _materials.NeonCoral);
+                }
                 for (int side = -1; side <= 1; side += 2)
                 {
                     Visual("TrainRearLamp", train, new Vector3(side * 0.88f, 1.03f, -7.58f),
@@ -782,6 +798,27 @@ namespace ShiftRun.EditorTools
                     Visual("WindowFrame", root, new Vector3(faceX - side * 0.035f, stripY - 0.32f, stripZ),
                         new Vector3(0.16f, 0.07f, depth * 0.72f), _materials.RealitySteel);
                 }
+
+                // Three readable window bays and metal mullions add scale without a dense light grid.
+                float facadeWidth = Mathf.Max(1.8f, width * 0.62f);
+                float bayWidth = facadeWidth / 3f;
+                for (int floor = 0; floor < 3; floor++)
+                {
+                    float bayY = Mathf.Clamp(height * (0.34f + floor * 0.17f), 2.2f, height - 1.1f);
+                    for (int bay = 0; bay < 3; bay++)
+                    {
+                        float bayZ = centerZ - facadeWidth * 0.5f + bayWidth * (bay + 0.5f);
+                        Material bayGlass = ((bay + floor + rng.Next(0, 3)) % 4 == 0)
+                            ? _materials.WindowWarm : _materials.WindowCool;
+                        Visual("FacadeWindowBay", root, new Vector3(faceX - side * 0.045f, bayY, bayZ),
+                            new Vector3(0.055f, 0.72f, bayWidth * 0.72f), bayGlass);
+                        Visual("FacadeWindowSill", root, new Vector3(faceX - side * 0.075f, bayY - 0.4f, bayZ),
+                            new Vector3(0.10f, 0.07f, bayWidth * 0.78f), _materials.RealitySteel);
+                    }
+                }
+                Visual("FacadeCornerRib", root,
+                    new Vector3(faceX - side * 0.08f, height * 0.52f, centerZ - facadeWidth * 0.58f),
+                    new Vector3(0.12f, height * 0.72f, 0.16f), _materials.RealitySteel);
 
                 // Vertical neon fin near a tower corner.
                 Material neon = Pick(rng, _materials.NeonTeal, _materials.NeonAmber, _materials.NeonTeal, _materials.NeonCoral);
