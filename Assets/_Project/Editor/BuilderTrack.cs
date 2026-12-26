@@ -710,8 +710,14 @@ namespace ShiftRun.EditorTools
                     float wz = -5.6f + i * 2.24f;
                     Visual("TrainSideWindow", train, new Vector3(1.253f, 2.02f, wz),
                         new Vector3(0.035f, 0.78f, 1.58f), i % 3 == 0 ? _materials.WindowWarm : _materials.WindowCool);
-                    Visual("TrainWindowFrame", train, new Vector3(1.278f, 2.02f, wz),
-                        new Vector3(0.045f, 0.9f, 1.72f), _materials.RealityDark);
+                    Visual("TrainWindowFrameTop", train, new Vector3(1.278f, 2.48f, wz),
+                        new Vector3(0.045f, 0.08f, 1.72f), _materials.RealityDark);
+                    Visual("TrainWindowFrameBottom", train, new Vector3(1.278f, 1.56f, wz),
+                        new Vector3(0.045f, 0.08f, 1.72f), _materials.RealityDark);
+                    Visual("TrainWindowFrameFront", train, new Vector3(1.278f, 2.02f, wz - 0.82f),
+                        new Vector3(0.045f, 0.9f, 0.08f), _materials.RealityDark);
+                    Visual("TrainWindowFrameRear", train, new Vector3(1.278f, 2.02f, wz + 0.82f),
+                        new Vector3(0.045f, 0.9f, 0.08f), _materials.RealityDark);
                     Visual("TrainDoor", train, new Vector3(1.26f, 1.78f, wz + 0.82f),
                         new Vector3(0.04f, 1.48f, 0.12f), _materials.RealitySteel);
                 }
@@ -994,8 +1000,10 @@ namespace ShiftRun.EditorTools
                     BuilderUtil.CreateBeam("PortalInner" + tag + i, parent, p0, p1, 0.045f, _materials.EchoLilac, false, 0.35f);
                 }
 
-                Visual("PortalVoid" + tag, parent, new Vector3(centerX, centerY, centerZ + 0.06f),
-                    new Vector3(radius * 1.52f, radius * 1.52f, 0.08f), _materials.RiftDeep);
+                BuilderUtil.CreateVisual(PrimitiveType.Cylinder, "PortalVoid" + tag, parent,
+                    new Vector3(centerX, centerY, centerZ + 0.06f),
+                    new Vector3(radius * 1.52f, 0.08f, radius * 1.52f),
+                    _materials.RiftDeep, Quaternion.Euler(90f, 0f, 0f));
                 Visual("PortalKeystone" + tag, parent, new Vector3(centerX, centerY + radius + 0.42f, centerZ - 0.12f),
                     new Vector3(0.38f, 0.76f, 0.38f), _materials.EchoGold, Quaternion.Euler(0f, 45f, 45f));
             }
@@ -1076,7 +1084,7 @@ namespace ShiftRun.EditorTools
                 for (int i = 0; i < count; i++)
                 {
                     float z = (i + 0.5f) * _length / count;
-                    Vector3 next = new Vector3(4.65f + Mathf.Sin(i * 1.7f) * 0.45f,
+                    Vector3 next = new Vector3(5.35f + Mathf.Sin(i * 1.7f) * 0.35f,
                         8.4f + Mathf.Sin(i * 0.9f) * 1.8f, z);
                     BuilderUtil.CreateBeam("RiftSeamOuter" + i, parent, previous, next, 0.13f, _materials.EchoCyan, false, 0.45f);
                     BuilderUtil.CreateBeam("RiftSeamCore" + i, parent, previous + new Vector3(-0.04f, 0.02f, 0f),

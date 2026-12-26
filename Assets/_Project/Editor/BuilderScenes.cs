@@ -312,10 +312,10 @@ namespace ShiftRun.EditorTools
             ArtConfig art = configs.Art;
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             ConfigureEnvironment(
-                ambient: new Color(0.36f, 0.41f, 0.46f),
-                fog: new Color(0.10f, 0.14f, 0.18f),
-                background: new Color(0.075f, 0.105f, 0.14f),
-                fogDensity: 0.0055f);
+                ambient: new Color(0.38f, 0.38f, 0.36f),
+                fog: new Color(0.12f, 0.13f, 0.14f),
+                background: new Color(0.05f, 0.065f, 0.075f),
+                fogDensity: 0.0045f);
 
             CreateDirectionalLight("Key Light", new Vector3(48f, -34f, 0f), new Color(0.90f, 0.94f, 0.99f), 1.35f, LightShadows.Soft, 0.55f);
             CreatePointLight("Warm Fill", new Vector3(-8.5f, 4.6f, 7f), Color.Lerp(art.RealityAmber, Color.white, 0.12f), 6f, 20f);
@@ -449,63 +449,110 @@ namespace ShiftRun.EditorTools
         private static void BuildPreviewBackdrop(BuilderMaterials m, ArtConfig art, Transform t)
         {
             var rng = new System.Random(9191);
+
+            // Reality city and metro are deliberately grouped on the LEFT.
+            float z = -3f;
+            while (z < 50f)
+            {
+                float depth = Next(rng, 7f, 10f);
+                float width = Next(rng, 4.8f, 7f);
+                float height = Next(rng, 10f, 22f);
+                float centerZ = z + depth * 0.5f;
+                float centerX = -(11.5f + width * 0.5f + Next(rng, 0f, 3f));
+                Material body = rng.NextDouble() < 0.5 ? m.RealityDark : m.RealityConcrete;
+                Visual("PreviewRealityTower", t, new Vector3(centerX, height * 0.5f - 1.5f, centerZ),
+                    new Vector3(width, height + 3f, depth), body);
+                Visual("PreviewRealityCap", t, new Vector3(centerX, height + 1.4f, centerZ),
+                    new Vector3(width * 0.7f, 0.45f, depth * 0.7f), m.RealitySteel);
+                float faceX = centerX + width * 0.5f + 0.06f;
+                for (int b = 0; b < 4; b++)
+                {
+                    Material window = b % 2 == 0 ? m.WindowWarm : m.WindowCool;
+                    Visual("PreviewRealityWindow", t,
+                        new Vector3(faceX, Next(rng, height * 0.3f, height * 0.84f), centerZ + Next(rng, -depth * 0.3f, depth * 0.3f)),
+                        new Vector3(0.07f, 0.34f, Next(rng, 1.0f, 2.4f)), window);
+                }
+                z += depth + Next(rng, 2.5f, 4.5f);
+            }
+
+            // A compact metro carriage sits on a parallel line left of the runway.
+            const float trainX = -7.6f;
+            const float trainZ = 20f;
+            Visual("PreviewMetroRailL", t, new Vector3(trainX - 0.78f, 0.1f, 22f), new Vector3(0.14f, 0.22f, 34f), m.RealitySteel);
+            Visual("PreviewMetroRailR", t, new Vector3(trainX + 0.78f, 0.1f, 22f), new Vector3(0.14f, 0.22f, 34f), m.RealitySteel);
+            Visual("PreviewTrainBody", t, new Vector3(trainX, 1.5f, trainZ), new Vector3(2.45f, 2.2f, 13f), m.RealityMid, null, true);
+            Visual("PreviewTrainRoof", t, new Vector3(trainX, 2.68f, trainZ), new Vector3(2.25f, 0.2f, 12.6f), m.RealitySteel);
+            for (int i = 0; i < 5; i++)
+            {
+                Visual("PreviewTrainWindow", t, new Vector3(trainX + 1.24f, 1.78f, trainZ - 5f + i * 2.45f),
+                    new Vector3(0.04f, 0.7f, 1.55f), i % 2 == 0 ? m.WindowWarm : m.WindowCool);
+            }
+            Visual("PreviewTrainTailLightL", t, new Vector3(trainX - 0.8f, 0.88f, trainZ - 6.55f),
+                new Vector3(0.18f, 0.25f, 0.06f), m.NeonCoral);
+            Visual("PreviewTrainTailLightR", t, new Vector3(trainX + 0.8f, 0.88f, trainZ - 6.55f),
+                new Vector3(0.18f, 0.25f, 0.06f), m.NeonCoral);
+
+            // Echo isles, a stepped route, portal and citadel occupy the RIGHT.
+            for (int i = 0; i < 5; i++)
+            {
+                float x = 7.4f + (i % 2) * 1.8f;
+                float iz = 7f + i * 7.5f;
+                float iy = 2.8f + (i % 3) * 0.7f;
+                Visual("PreviewEchoStepBase", t, new Vector3(x, iy - 0.35f, iz), new Vector3(3.4f, 0.65f, 4.0f), m.EchoStone,
+                    Quaternion.Euler(0f, i % 2 == 0 ? -8f : 8f, 0f));
+                Visual("PreviewEchoStepTop", t, new Vector3(x, iy, iz), new Vector3(3.15f, 0.16f, 3.8f), m.EchoCyan);
+                Visual("PreviewEchoStepGold", t, new Vector3(x, iy + 0.1f, iz - 1.88f), new Vector3(2.7f, 0.08f, 0.08f), m.EchoGold);
+            }
+
+            float castleX = 14f;
+            float castleZ = 37f;
+            Visual("PreviewCitadelIsland", t, new Vector3(castleX, 6.0f, castleZ), new Vector3(13.5f, 0.9f, 10f), m.EchoStone);
+            Visual("PreviewCitadelKeep", t, new Vector3(castleX, 9.4f, castleZ), new Vector3(4.2f, 6.2f, 4.2f), m.EchoMauve);
+            Visual("PreviewCitadelKeepCap", t, new Vector3(castleX, 12.7f, castleZ), new Vector3(2.7f, 0.5f, 2.7f), m.EchoLilac);
             for (int side = -1; side <= 1; side += 2)
             {
-                float z = -3f + Next(rng, 0f, 2f);
-                while (z < 46f)
+                for (int fore = -1; fore <= 1; fore += 2)
                 {
-                    float depth = Next(rng, 6.5f, 10f);
-                    float width = Next(rng, 4.8f, 7f);
-                    float height = Next(rng, 8f, 18f);
-                    float centerZ = z + depth * 0.5f;
-                    float centerX = side * (19.5f + width * 0.5f + Next(rng, 0f, 3.5f));
-                    Material body = rng.NextDouble() < 0.45 ? m.RealityDark : (rng.NextDouble() < 0.5 ? m.RealityConcrete : m.RealityMid);
-                    Visual("PreviewTower", t, new Vector3(centerX, height * 0.5f - 1.5f, centerZ), new Vector3(width, height + 3f, depth), body);
-                    Visual("PreviewTowerCap", t, new Vector3(centerX, height + 1.65f, centerZ), new Vector3(width * 0.7f, 0.5f, depth * 0.7f), m.RealitySteel);
-                    Visual("PreviewTowerAntenna", t, new Vector3(centerX, height + 3.4f, centerZ), new Vector3(0.1f, 3.4f, 0.1f), m.RealitySteel);
-                    Visual("PreviewTowerLamp", t, new Vector3(centerX, height + 5.2f, centerZ), new Vector3(0.22f, 0.22f, 0.22f), m.NeonCoral);
-
-                    // Fine horizontal window strips on the face toward the plaza.
-                    float faceX = centerX - side * (width * 0.5f + 0.06f);
-                    int bands = 3 + rng.Next(3);
-                    for (int b = 0; b < bands; b++)
-                    {
-                        Material window = rng.NextDouble() < 0.5 ? m.WindowWarm : m.WindowCool;
-                        Visual("PreviewWindow", t, new Vector3(faceX, Next(rng, height * 0.3f, height * 0.86f), centerZ + Next(rng, -depth * 0.3f, depth * 0.3f)),
-                            new Vector3(0.07f, Next(rng, 0.3f, 0.52f), Next(rng, depth * 0.16f, depth * 0.36f)), window);
-                    }
-
-                    Material neon = rng.NextDouble() < 0.45 ? m.NeonAmber : (rng.NextDouble() < 0.5 ? m.NeonTeal : m.NeonCoral);
-                    Visual("PreviewNeonFin", t, new Vector3(faceX - side * 0.04f, Next(rng, height * 0.5f, height * 0.74f), centerZ + Next(rng, -depth * 0.32f, depth * 0.32f)),
-                        new Vector3(0.1f, Next(rng, 1.8f, 3.8f), 0.14f), neon);
-                    z += depth + Next(rng, 2.4f, 4.5f);
-                }
-
-                // Echo-only floating isles on the preview backdrop.
-                for (int i = 0; i < 3; i++)
-                {
-                    float ix = side * Next(rng, 14.5f, 20f);
-                    float iz = 12f + i * 13f + Next(rng, -2f, 2f);
-                    float iy = Next(rng, 8.2f, 12.5f);
-                    float iw = Next(rng, 4.6f, 6.4f);
-                    float idp = Next(rng, 3.8f, 5.4f);
-                    Visual("PreviewIsle", t, new Vector3(ix, iy, iz), new Vector3(iw, 0.6f, idp), m.EchoStone);
-                    Visual("PreviewIsleTop", t, new Vector3(ix, iy + 0.34f, iz), new Vector3(iw * 0.82f, 0.14f, idp * 0.82f), m.EchoMauve);
-                    Visual("PreviewIsleRim", t, new Vector3(ix - side * (iw * 0.5f - 0.05f), iy + 0.08f, iz), new Vector3(0.08f, 0.16f, idp * 0.86f), m.EchoCyan);
-                    Visual("PreviewIsleCrystal", t, new Vector3(ix - side * iw * 0.2f, iy + 1.45f, iz), new Vector3(0.5f, 2.1f, 0.5f), m.EchoLilac, Quaternion.Euler(0f, 30f, side * 8f));
-                    Visual("PreviewIsleTip", t, new Vector3(ix - side * iw * 0.2f, iy + 2.62f, iz), new Vector3(0.22f, 0.22f, 0.22f), m.EchoGold, Quaternion.Euler(0f, 45f, 45f));
+                    float tx = castleX + side * 4.5f;
+                    float tz = castleZ + fore * 3.0f;
+                    Visual("PreviewCitadelTower", t, new Vector3(tx, 8.5f, tz), new Vector3(1.1f, 4.6f, 1.1f), m.EchoStone);
+                    BuilderUtil.CreateVisual(PrimitiveType.Cone, "PreviewCitadelSpire", t,
+                        new Vector3(tx, 11.3f, tz), new Vector3(1.35f, 2.3f, 1.35f), m.EchoGold);
                 }
             }
 
-            // Far skyline closing the horizon.
-            for (int i = 0; i < 8; i++)
+            // Large circular portal ring facing the runner camera.
+            const int ringSegments = 24;
+            Vector3 portalCenter = new Vector3(9.5f, 6.6f, 26f);
+            const float radius = 3.2f;
+            for (int i = 0; i < ringSegments; i++)
             {
-                float x = -26f + i * 7.4f + Next(rng, -1.4f, 1.4f);
-                float z = 54f + Next(rng, 0f, 8f);
+                float a0 = i / (float)ringSegments * Mathf.PI * 2f;
+                float a1 = (i + 1) / (float)ringSegments * Mathf.PI * 2f;
+                Vector3 p0 = portalCenter + new Vector3(Mathf.Cos(a0) * radius, Mathf.Sin(a0) * radius, 0f);
+                Vector3 p1 = portalCenter + new Vector3(Mathf.Cos(a1) * radius, Mathf.Sin(a1) * radius, 0f);
+                BuilderUtil.CreateBeam("PreviewPortalRim" + i, t, p0, p1, 0.11f, m.EchoCyan, false, 0.5f);
+            }
+
+            // Jagged seam at the world boundary (outside the gameplay curb).
+            Vector3 seamPrev = new Vector3(5.2f, 0.6f, 2f);
+            for (int i = 0; i < 5; i++)
+            {
+                Vector3 seamNext = new Vector3(5.3f + Mathf.Sin(i * 1.8f) * 0.28f, 8f + Mathf.Sin(i) * 1.2f, 6f + i * 8.8f);
+                BuilderUtil.CreateBeam("PreviewRift" + i, t, seamPrev, seamNext, 0.1f, m.EchoCyan, false, 0.45f);
+                seamPrev = seamNext;
+            }
+
+            // Quiet far skyline: only behind the Reality city, not mirrored behind the Echo citadel.
+            for (int i = 0; i < 6; i++)
+            {
+                float x = -24f - i * 6.0f;
+                float zFar = 50f + Next(rng, 0f, 8f);
                 float height = Next(rng, 24f, 42f);
-                Visual("PreviewFarTower", t, new Vector3(x, height * 0.5f - 3f, z), new Vector3(Next(rng, 5f, 7.6f), height + 6f, 6f), m.RealityDark);
-                Visual("PreviewFarGlow", t, new Vector3(x, height * Next(rng, 0.6f, 0.84f), z - 3.06f), new Vector3(1.5f, Next(rng, 0.7f, 1.8f), 0.08f),
-                    rng.NextDouble() < 0.5 ? m.WindowWarm : m.WindowCool);
+                Visual("PreviewFarTower", t, new Vector3(x, height * 0.5f - 3f, zFar),
+                    new Vector3(Next(rng, 5f, 7.6f), height + 6f, 6f), m.RealityDark);
+                Visual("PreviewFarGlow", t, new Vector3(x, height * 0.6f, zFar - 3.06f),
+                    new Vector3(1.5f, 0.9f, 0.08f), m.WindowWarm);
             }
         }
 
